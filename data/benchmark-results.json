@@ -1,0 +1,1075 @@
+{
+  "generatedAt": "2026-08-23T07:23:30.520Z",
+  "engineVersion": "0.1.0",
+  "source": "나라장터 공개 첨부문서",
+  "documents": [
+    {
+      "id": "koreaexim-operations",
+      "title": "정보시스템·IT장비 통합 운영 및 유지관리",
+      "institution": "한국수출입은행",
+      "date": "2026-04-23",
+      "bidNumber": "R26BK01483251",
+      "pages": 158,
+      "fileName": "01_export_import_bank_it_operations.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01483251&bidPbancOrd=000&fileSeq=4&fileType=&prcmBsneSeCd=03",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01483251&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 76,
+        "level": "high",
+        "levelLabel": "높은 위험",
+        "confidence": 98,
+        "textLength": 66400,
+        "findingCount": 6,
+        "positiveSignals": 6,
+        "mitigationCount": 1,
+        "findings": [
+          {
+            "id": "vmware-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "VMware 제품군 지정",
+            "term": "VMWare",
+            "snippet": "…티 조건 반드시 포함) 등을 포함한 IT장비 유지관리 대장을 상세히 작성하여 제안하고 사업 기간 중 변동사항 반영 등 유지관리 수행 - 특히 Redhat, VMWare 등 주기적인 리뉴얼이 필요한 IT장비의 경우 리뉴얼 시기 관리 요구사항 · 시스템 유지관리 수행 절차, 방법 등에 대한 최적의 방안 제시 및 시스템 상세설명 또는 IT장비별 장애복구 대책을 상세하게 제시 세부내용 · 제조사 기술지원이 종료되거나,…",
+            "page": 29,
+            "occurrences": 1,
+            "impact": 16,
+            "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커집니다.",
+            "alternatives": [
+              "KVM/QEMU + Proxmox VE",
+              "OpenStack",
+              "Apache CloudStack"
+            ]
+          },
+          {
+            "id": "oracle-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Oracle 제품군 지정",
+            "term": "Oracle",
+            "snippet": "…I T 장비 □ 요약 구 분 수량 주요 장비 ◦ IBM E950, S922, E870 등 UNIX서버 ◦ HP, Dell, Lenovo 등 X86서버 ◦ Oracle X7-2, ZFS 스토리지 등 기타서버 I T HW 815대 ◦ Hitachi VSP G1500, NetApp 등 스토리지 및 Brocade SAN 스위치 장비 ◦ Veritas NetBackup, Qualstar RLS-8350 등 백업장치…",
+            "page": 15,
+            "occurrences": 1,
+            "impact": 13,
+            "explanation": "DBMS·WAS·스토리지 계층의 Oracle 제품 지정은 라이선스와 마이그레이션 비용을 동시에 높일 수 있습니다.",
+            "alternatives": [
+              "PostgreSQL",
+              "MariaDB",
+              "WildFly/Quarkus"
+            ]
+          },
+          {
+            "id": "hardware-coupling",
+            "category": "ecosystem-coupling",
+            "categoryLabel": "기존 환경 결합",
+            "title": "특정 하드웨어 생태계 결합",
+            "term": "IBM E950",
+            "snippet": "…ic Process Automation) ▪OCR, 챗봇 시스템, 통합로그관리시스템 - 12 - 2. I T 장비 □ 요약 구 분 수량 주요 장비 ◦ IBM E950, S922, E870 등 UNIX서버 ◦ HP, Dell, Lenovo 등 X86서버 ◦ Oracle X7-2, ZFS 스토리지 등 기타서버 I T HW 815대 ◦ Hitachi VSP G1500, NetApp 등 스토리지 및 Brocade…",
+            "page": 15,
+            "occurrences": 3,
+            "impact": 22,
+            "explanation": "특정 장비 또는 어플라이언스와의 결합 조건이 소프트웨어 대체 가능성을 좁힐 수 있습니다.",
+            "alternatives": [
+              "표준 API·프로토콜 기준 명시",
+              "동등 성능 장비 허용",
+              "호환성 검증 절차 공개"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "Manufacture's Certification",
+            "snippet": "…리 대상 품목에 대한 제조사(외산인 경우 국내 지사) 또는 제조사가 인정하는 기술력 보유업체(제조사가 인증하는 “기술력 보유확인서” 제출)의 \"기술지원확약서(Manufacture's Certification)\"를 제출 · 유지관리 대상별로 기술지원 전담인력 정·부를 지정하여 비상 연락 체계 구성(담당 임원 및 영업사원 포함)하며, 제안사 역시 IT장비 분야별로 담당자를 지정하여 체계적인 협력이 이뤄지도록 하여야 함. · 유지관리 대상별 유지관리…",
+            "page": 29,
+            "occurrences": 1,
+            "impact": 18,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          },
+          {
+            "id": "authorized-partner",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "공식 파트너·리셀러 자격 요구",
+            "term": "제조사가 인정하는 기술력",
+            "snippet": "…재해복구센터 내 운영 및 유지관리 대상 장비에 대한 동일한 수준의 운영 및 유지관리 수행 · 유지관리 대상 품목에 대한 제조사(외산인 경우 국내 지사) 또는 제조사가 인정하는 기술력 보유업체(제조사가 인증하는 “기술력 보유확인서” 제출)의 \"기술지원확약서(Manufacture's Certification)\"를 제출 · 유지관리 대상별로 기술지원 전담인력 정·부를 지정하여 비상 연락 체계 구성(담당 임원 및 영업사원 포함)하…",
+            "page": 29,
+            "occurrences": 1,
+            "impact": 15,
+            "explanation": "특정 공급자의 파트너 지위가 입찰 또는 수행 조건이 되면 경쟁 가능한 사업자 수가 줄어듭니다.",
+            "alternatives": [
+              "동등 경력·자격 인정",
+              "공개된 기술시험",
+              "복수 공급채널 허용"
+            ]
+          },
+          {
+            "id": "proprietary-submission",
+            "category": "proprietary-format",
+            "categoryLabel": "폐쇄형 포맷",
+            "title": "제출 문서 포맷 제한",
+            "term": "USB에 저장하여 PDF로 제출",
+            "snippet": "…의 어느 부분에 기술되었는지 참조표를 제시하여야 함 - 제안서 본문 내용은 200페이지(100장), 요약서는 40페이지(20장)이내로 작성 권고 - 제안서는 USB에 저장하여 PDF로 제출하여야 함 - 동영상을 활용한 제안설명 금지 - 제안서의 각 페이지는 쉽게 참조할 수 있도록 페이지 하단 중앙에 일련번호를 붙이되, 장별로 번호를 부여함 - 제안서는 한글 작성이 원칙이며, 사용된 영문 약어에 대해서는 약어표를 제공해야 함…",
+            "page": 88,
+            "occurrences": 1,
+            "impact": 7,
+            "explanation": "단일 파일 형식만 허용하면 접근성·재사용성과 도구 선택권이 줄어들 수 있습니다.",
+            "alternatives": [
+              "PDF/A + ODF 병행",
+              "OOXML/ODF 중 선택 허용",
+              "기계판독 가능한 텍스트 첨부"
+            ]
+          },
+          {
+            "id": "open-standards",
+            "category": "mitigation",
+            "categoryLabel": "완화 신호",
+            "title": "개방형 표준·오픈소스 우선",
+            "term": "오픈소스",
+            "snippet": "…pache, Tomcat, IIS, ASP.NET, 웹로직 운영 가능자 WAS 등 * 개발 표준환경 및 프레임워크(AnyFrame) 교육/가이드 필요 요구사항 오픈소스 지원 가능자(Apache, Tomcat 등) 상세설명 세부내용 오라클(Exadata 포함), MS-SQL, MS Exchange DBMS 운영 DBMS 가능자 네트 네트워크 장비 운영 가능자 워크 OP SW기술분야 업무 수행 경력보유자…",
+            "page": 71,
+            "occurrences": 2,
+            "impact": -15,
+            "explanation": "개방형 표준 또는 오픈소스 대안을 명시합니다.",
+            "alternatives": []
+          }
+        ],
+        "topTerms": [
+          "IBM E950",
+          "Manufacture's Certification",
+          "VMWare",
+          "제조사가 인정하는 기술력",
+          "Oracle"
+        ],
+        "summary": "특정 하드웨어 생태계 결합, 제조사·총판 확약서 요구, VMware 제품군 지정 신호가 핵심 위험으로 확인됐습니다. 완화 신호 1건도 함께 반영했습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "insurance-security",
+      "title": "보안 소프트웨어 업그레이드 및 라이선스 증설",
+      "institution": "보험개발원",
+      "date": "2026-01-13",
+      "bidNumber": "R26BK01272416",
+      "pages": 3,
+      "fileName": "02_insurance_access_control_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01272416&bidPbancOrd=000&fileSeq=2&fileType=&prcmBsneSeCd=01",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01272416&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 99,
+        "level": "critical",
+        "levelLabel": "매우 높은 위험",
+        "confidence": 79,
+        "textLength": 1577,
+        "findingCount": 4,
+        "positiveSignals": 4,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "korean-security-products",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "상용 보안 제품명 지정",
+            "term": "HIWARE PSM",
+            "snippet": "납품규격서 1. 도입품목 □ 실손24 구분 품목 및 지원 내용 수량 o 서버 및 네트워크 접근 제어 75 - HIWARE PSM Node License o 권한관리 Software ( 구축 포함 ) - Privilege Management for Windows Desktop(PMW) 3 년 구독 100 o 권한관리 Software 운영용 DB 2 - SQL Se…",
+            "page": 1,
+            "occurrences": 8,
+            "impact": 41,
+            "explanation": "기능·성능 대신 제품명과 버전을 직접 지정해 대체 제품의 입찰 참여를 제한할 수 있습니다.",
+            "alternatives": [
+              "요구 기능 중심 규격",
+              "CC·GS 등 검증 기준 + 동등제품 허용",
+              "공개 비교시험 절차"
+            ]
+          },
+          {
+            "id": "microsoft-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Microsoft 서버 스택 지정",
+            "term": "SQL Server 2022",
+            "snippet": "…- Privilege Management for Windows Desktop(PMW) 3 년 구독 100 o 권한관리 Software 운영용 DB 2 - SQL Server 2022 Standard Core 2core License Pack o 권한관리 Software 운영서버 OS - Windows Server 2025 Std. 16 Core License Pack(5 User CAL 포함 ) 1 제품명 o 사용…",
+            "page": 1,
+            "occurrences": 2,
+            "impact": 23,
+            "explanation": "운영체제·DB·디렉터리 서비스를 하나의 상용 생태계로 고정할 가능성이 있습니다.",
+            "alternatives": [
+              "Linux LTS",
+              "PostgreSQL",
+              "FreeIPA/Samba AD"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "제조사의 제품공급 및 기술지원확약서",
+            "snippet": "…지 않는 시간을 이용하여 작업하여야 하며 기존 시스템의 , 운용에 전혀 지장이 없도록 완벽한 호환과 정상적인 운영이 이루어지도록 해야 함 □ 계약체결 시 제조사의 제품공급 및 기술지원확약서(Certification) 원본 각 1부를 제출하여야 함 □ 제품 검수의 대상범위는 도입제품 세부규격에 의한 제품의 납품 , 설치 정상 가동여부 및 기존 시스템과의 연계를 통한 대내외 , 네트워크통신의 정상운영 여부에 대한 확인과정을 포…",
+            "page": 2,
+            "occurrences": 1,
+            "impact": 18,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          },
+          {
+            "id": "license-metric",
+            "category": "license-coupling",
+            "categoryLabel": "라이선스 결합",
+            "title": "공급자 고유 라이선스 단위 요구",
+            "term": "Node License",
+            "snippet": "납품규격서 1. 도입품목 □ 실손24 구분 품목 및 지원 내용 수량 o 서버 및 네트워크 접근 제어 75 - HIWARE PSM Node License o 권한관리 Software ( 구축 포함 ) - Privilege Management for Windows Desktop(PMW) 3 년 구독 100 o 권한관리 Software 운영용 DB 2 - SQL Server 2022 Sta…",
+            "page": 1,
+            "occurrences": 5,
+            "impact": 17,
+            "explanation": "코어·노드·사용자 단위의 특정 라이선스 구조를 규격으로 고정하면 장기 비용과 전환 제약이 커질 수 있습니다.",
+            "alternatives": [
+              "총소유비용(TCO) 비교",
+              "이용량 기반 중립적 지표",
+              "종료·이관 비용 의무 공개"
+            ]
+          }
+        ],
+        "topTerms": [
+          "HIWARE PSM",
+          "SQL Server 2022",
+          "제조사의 제품공급 및 기술지원확약서",
+          "Node License"
+        ],
+        "summary": "상용 보안 제품명 지정, Microsoft 서버 스택 지정, 제조사·총판 확약서 요구 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "uos-antivirus",
+      "title": "2025년 보안 소프트웨어 라이선스 구매(갱신)",
+      "institution": "서울시립대학교",
+      "date": "2025-02-24",
+      "bidNumber": "R25BK00667478",
+      "pages": 5,
+      "fileName": "03_university_antivirus_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00667478&bidPbancOrd=000&fileSeq=2&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00667478&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 94,
+        "level": "critical",
+        "levelLabel": "매우 높은 위험",
+        "confidence": 73,
+        "textLength": 2899,
+        "findingCount": 3,
+        "positiveSignals": 3,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "korean-security-products",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "상용 보안 제품명 지정",
+            "term": "알약 5.1",
+            "snippet": "소프트웨어 규격서 요구사항 명칭 Windows Client 백신 소프트웨어 (알약 5.1) 물품목록번호 : 43233205-24485653 내역 대학교 사용권 1년 사용권 기간: 2025년 03월 01일 ~ 2026년 02월 28일 ○ IT보안인증사무국 CC인증(EAL3)이상 제품 ○ 기술기준 세부 항목 · 지원 OS -…",
+            "page": 1,
+            "occurrences": 4,
+            "impact": 41,
+            "explanation": "기능·성능 대신 제품명과 버전을 직접 지정해 대체 제품의 입찰 참여를 제한할 수 있습니다.",
+            "alternatives": [
+              "요구 기능 중심 규격",
+              "CC·GS 등 검증 기준 + 동등제품 허용",
+              "공개 비교시험 절차"
+            ]
+          },
+          {
+            "id": "microsoft-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Microsoft 서버 스택 지정",
+            "term": "Windows Server 2003",
+            "snippet": "…기간: 2025년 03월 01일 ~ 2026년 02월 28일 ○ IT보안인증사무국 CC인증(EAL3)이상 제품 ○ 기술기준 세부 항목 · 지원 OS - Windows Server 2003 SP2 이상/2008 (32bit/64bit) Windows Server 2012 /2016 / 2019 (64bit) · 제조사 자체 엔진 외 보조엔진 사용 기능(듀얼엔진) · 악성코드, 바이러스의 실시간 감시, 검사, 치료 · 방화벽, 시…",
+            "page": 2,
+            "occurrences": 5,
+            "impact": 29,
+            "explanation": "운영체제·DB·디렉터리 서비스를 하나의 상용 생태계로 고정할 가능성이 있습니다.",
+            "alternatives": [
+              "Linux LTS",
+              "PostgreSQL",
+              "FreeIPA/Samba AD"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "제조사 정품공급 및 기술지원 확약서",
+            "snippet": "…압축 횟수를 최대 32회까지 지원 · 파일 시스템(NTFS, ReFS, FAT12, FAT16, FAT32, exFAT)을 악용하는 악성코드의 탐지 ○ 제조사 정품공급 및 기술지원 확약서 필수 제출 소프트웨어 규격서 요구사항 명칭 Windows Server 백신 소프트웨어 (알약 서버 5.1) 내역 대학교 사용권 1년 사용권 기간: 2025년 03월 01일 ~ 2026년 02월 28일 ○ IT보안인증사무국 CC인증(EAL…",
+            "page": 1,
+            "occurrences": 5,
+            "impact": 24,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          }
+        ],
+        "topTerms": [
+          "알약 5.1",
+          "Windows Server 2003",
+          "제조사 정품공급 및 기술지원 확약서"
+        ],
+        "summary": "상용 보안 제품명 지정, Microsoft 서버 스택 지정, 제조사·총판 확약서 요구 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "changshin-virtualization",
+      "title": "그룹웨어 시스템 운영을 위한 가상화 인프라 증설",
+      "institution": "창신대학교",
+      "date": "2026-01-26",
+      "bidNumber": "R26BK01294280",
+      "pages": 16,
+      "fileName": "04_groupware_virtualization_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01294280&bidPbancOrd=000&fileSeq=2&fileType=&prcmBsneSeCd=01",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01294280&bidPbancOrd=001",
+      "format": "PDF",
+      "analysis": {
+        "score": 46,
+        "level": "medium",
+        "levelLabel": "주의 필요",
+        "confidence": 82,
+        "textLength": 7952,
+        "findingCount": 3,
+        "positiveSignals": 3,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "microsoft-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Microsoft 서버 스택 지정",
+            "term": "Microsoft Windows Server",
+            "snippet": "…tem V5010 디스크 - Disk : 2TB 7.2K * 11EA 1식 - Warranty : 3년 4. 라이선스 구분 세부규격 및 내역 수량 Ÿ Microsoft Windows Server 2025 Standard 16 라이선스 - Windows Server 2025 Standard 16Core License Pack : 1EA 2식 - Windows Server 2022 CAL : 5 User 5. 기타 구분 세부규격 및 내…",
+            "page": 8,
+            "occurrences": 4,
+            "impact": 17,
+            "explanation": "운영체제·DB·디렉터리 서비스를 하나의 상용 생태계로 고정할 가능성이 있습니다.",
+            "alternatives": [
+              "Linux LTS",
+              "PostgreSQL",
+              "FreeIPA/Samba AD"
+            ]
+          },
+          {
+            "id": "hardware-coupling",
+            "category": "ecosystem-coupling",
+            "categoryLabel": "기존 환경 결합",
+            "title": "특정 하드웨어 생태계 결합",
+            "term": "IBM Flashsystem",
+            "snippet": "…기능 및 Ÿ Dual Power Supply 기타사항 제품보증 Ÿ 3년 3. 스토리지 증설 구분 세부규격 및 내역 수량 Ÿ Add Disk for IBM Flashsystem V5010 디스크 - Disk : 2TB 7.2K * 11EA 1식 - Warranty : 3년 4. 라이선스 구분 세부규격 및 내역 수량 Ÿ Microsoft Windows Server 2025 Standard 16 라이선스 - Win…",
+            "page": 8,
+            "occurrences": 1,
+            "impact": 16,
+            "explanation": "특정 장비 또는 어플라이언스와의 결합 조건이 소프트웨어 대체 가능성을 좁힐 수 있습니다.",
+            "alternatives": [
+              "표준 API·프로토콜 기준 명시",
+              "동등 성능 장비 허용",
+              "호환성 검증 절차 공개"
+            ]
+          },
+          {
+            "id": "license-metric",
+            "category": "license-coupling",
+            "categoryLabel": "라이선스 결합",
+            "title": "공급자 고유 라이선스 단위 요구",
+            "term": "Core License",
+            "snippet": "…내역 수량 Ÿ Microsoft Windows Server 2025 Standard 16 라이선스 - Windows Server 2025 Standard 16Core License Pack : 1EA 2식 - Windows Server 2022 CAL : 5 User 5. 기타 구분 세부규격 및 내역 수량 Ÿ 데이터센터 전용 42U Rack Cabinet RACK Ÿ PDU : Rack PDU, Basic, 32A,…",
+            "page": 8,
+            "occurrences": 2,
+            "impact": 13,
+            "explanation": "코어·노드·사용자 단위의 특정 라이선스 구조를 규격으로 고정하면 장기 비용과 전환 제약이 커질 수 있습니다.",
+            "alternatives": [
+              "총소유비용(TCO) 비교",
+              "이용량 기반 중립적 지표",
+              "종료·이관 비용 의무 공개"
+            ]
+          }
+        ],
+        "topTerms": [
+          "Microsoft Windows Server",
+          "IBM Flashsystem",
+          "Core License"
+        ],
+        "summary": "Microsoft 서버 스택 지정, 특정 하드웨어 생태계 결합, 공급자 고유 라이선스 단위 요구 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "kornu-vmware",
+      "title": "가상화 솔루션 라이선스 구매 및 구축",
+      "institution": "나사렛대학교",
+      "date": "2025-11-12",
+      "bidNumber": "R25BK01148136",
+      "pages": 2,
+      "fileName": "05_vmware_program_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK01148136&bidPbancOrd=000&fileSeq=3&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK01148136&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 100,
+        "level": "critical",
+        "levelLabel": "매우 높은 위험",
+        "confidence": 83,
+        "textLength": 1614,
+        "findingCount": 5,
+        "positiveSignals": 5,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "vmware-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "VMware 제품군 지정",
+            "term": "VMware",
+            "snippet": "물 품 규 격 서 부서 : 정보혁신팀 품명 : 가상화 프로그램 수량 : 96 Core 1. 기본사양 : 장 치 기능 및 규격 도입 품목 ◦ VMware 모델 ◦ VMware vSphere Foundation 8 ◦ VMware ESXi 8.0 이상 하이퍼바이저 기반 ◦ VMware HA, DRS, vMotion, Storage vMotion, FT 등 핵심 가상화 기능 제공 ◦ 리소스 풀 기반…",
+            "page": 1,
+            "occurrences": 12,
+            "impact": 40,
+            "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커집니다.",
+            "alternatives": [
+              "KVM/QEMU + Proxmox VE",
+              "OpenStack",
+              "Apache CloudStack"
+            ]
+          },
+          {
+            "id": "incumbent-compatibility",
+            "category": "ecosystem-coupling",
+            "categoryLabel": "기존 환경 결합",
+            "title": "기존 제품과의 직접 호환 강제",
+            "term": "VMware Compatibility Guide",
+            "snippet": "…◦ HTML5 기반 통합 관리 콘솔(vSphere Client) ◦ REST API 및 PowerCLI 지원 ◦ 알림, 이벤트 및 로그 통합 관리 기능 ◦ VMware Compatibility Guide 기준의 호환성 보장 ◦ VMware 공식 리셀러 및 총판 정품 공급 제품 ◦ HPE SimpliVity 서버 기반 환경에 설치 예정 ◦ VMware vSphere 8과의 호환성을 위해 HPE에서 인증한 SimpliVity 펌웨어 서버 호환성…",
+            "page": 1,
+            "occurrences": 4,
+            "impact": 27,
+            "explanation": "기존 제품의 전용 호환 목록이나 관리도구 연결을 필수화하면 신규 대안이 구조적으로 불리합니다.",
+            "alternatives": [
+              "표준 인터페이스로 호환성 정의",
+              "PoC 기반 동등성 검증",
+              "마이그레이션 비용 별도 평가"
+            ]
+          },
+          {
+            "id": "hardware-coupling",
+            "category": "ecosystem-coupling",
+            "categoryLabel": "기존 환경 결합",
+            "title": "특정 하드웨어 생태계 결합",
+            "term": "HPE SimpliVity",
+            "snippet": "…및 로그 통합 관리 기능 ◦ VMware Compatibility Guide 기준의 호환성 보장 ◦ VMware 공식 리셀러 및 총판 정품 공급 제품 ◦ HPE SimpliVity 서버 기반 환경에 설치 예정 ◦ VMware vSphere 8과의 호환성을 위해 HPE에서 인증한 SimpliVity 펌웨어 서버 호환성 및 드라이버로 사전 업데이트 수행 ◦ SimpliVity용 통합 펌웨어 패키지(SVTSP) 및 ESXi 8…",
+            "page": 1,
+            "occurrences": 1,
+            "impact": 16,
+            "explanation": "특정 장비 또는 어플라이언스와의 결합 조건이 소프트웨어 대체 가능성을 좁힐 수 있습니다.",
+            "alternatives": [
+              "표준 API·프로토콜 기준 명시",
+              "동등 성능 장비 허용",
+              "호환성 검증 절차 공개"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "제조사 또는 총판 발행 물품공급확약서 및 기술지원확약서",
+            "snippet": "…점검 및 업데이트 수행 후 설치 - 기존 VM 또는 물리 서버 마이그레이션 테스트 및 검증 지원 - 구축 후 3개월 이상 상주 모니터링 및 장애 대응 지원 - 제조사 또는 총판 발행 물품공급확약서 및 기술지원확약서 제출 - 무상 유지보수 기간 동안 월 2회 점검 및 리포트 제출 필수 - 성능 모니터링 리포트 및 주요 설정 백업 구성 필수 - 라이선스 증설 및 기술 자문 가능 여부 포함한 기술지원 계획 수립 물 품 규 격 서 부서 : 정보혁신팀 품명 : 가…",
+            "page": 1,
+            "occurrences": 1,
+            "impact": 18,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          },
+          {
+            "id": "authorized-partner",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "공식 파트너·리셀러 자격 요구",
+            "term": "공식 리셀러",
+            "snippet": "…및 PowerCLI 지원 ◦ 알림, 이벤트 및 로그 통합 관리 기능 ◦ VMware Compatibility Guide 기준의 호환성 보장 ◦ VMware 공식 리셀러 및 총판 정품 공급 제품 ◦ HPE SimpliVity 서버 기반 환경에 설치 예정 ◦ VMware vSphere 8과의 호환성을 위해 HPE에서 인증한 SimpliVity 펌웨어 서버 호환성 및 드라이버로 사전 업데이트 수행 ◦ Simpl…",
+            "page": 1,
+            "occurrences": 1,
+            "impact": 15,
+            "explanation": "특정 공급자의 파트너 지위가 입찰 또는 수행 조건이 되면 경쟁 가능한 사업자 수가 줄어듭니다.",
+            "alternatives": [
+              "동등 경력·자격 인정",
+              "공개된 기술시험",
+              "복수 공급채널 허용"
+            ]
+          }
+        ],
+        "topTerms": [
+          "VMware",
+          "VMware Compatibility Guide",
+          "제조사 또는 총판 발행 물품공급확약서 및 기술지원확약서",
+          "HPE SimpliVity",
+          "공식 리셀러"
+        ],
+        "summary": "VMware 제품군 지정, 기존 제품과의 직접 호환 강제, 제조사·총판 확약서 요구 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "kari-db-security",
+      "title": "협의체 위성정보 DB 보안 SW",
+      "institution": "한국항공우주연구원",
+      "date": "2025-07-16",
+      "bidNumber": "R25BK00977493",
+      "pages": 2,
+      "fileName": "06_satellite_db_security_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00977493&bidPbancOrd=000&fileSeq=2&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00977493&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 11,
+        "level": "low",
+        "levelLabel": "낮은 위험",
+        "confidence": 61,
+        "textLength": 1508,
+        "findingCount": 1,
+        "positiveSignals": 1,
+        "mitigationCount": 1,
+        "findings": [
+          {
+            "id": "oracle-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Oracle 제품군 지정",
+            "term": "Oracle",
+            "snippet": "…암호모듈 탑재 (유지보수 가능한 자체 보유 암호화 모듈) - CC인증 제품(PP준수) - ISO9001, ISO14001, ISO27001 인증 획득 - Oracle, DB2, Tibero, MySQL, MSSQL, Cubrid, PostgeSQL, MariaDB, Sybase 등 국내외 다양한 DBMS의 암복호화 펑션 삽입 지원 - 다양한 국내외 표준 암호화 알고리즘 지원 * ARIA 128/256/512,…",
+            "page": 1,
+            "occurrences": 1,
+            "impact": 23,
+            "explanation": "DBMS·WAS·스토리지 계층의 Oracle 제품 지정은 라이선스와 마이그레이션 비용을 동시에 높일 수 있습니다.",
+            "alternatives": [
+              "PostgreSQL",
+              "MariaDB",
+              "WildFly/Quarkus"
+            ]
+          },
+          {
+            "id": "broad-interoperability",
+            "category": "mitigation",
+            "categoryLabel": "완화 신호",
+            "title": "복수 플랫폼 상호운용성",
+            "term": "Oracle, DB2, Tibero, MySQL",
+            "snippet": "…암호모듈 탑재 (유지보수 가능한 자체 보유 암호화 모듈) - CC인증 제품(PP준수) - ISO9001, ISO14001, ISO27001 인증 획득 - Oracle, DB2, Tibero, MySQL, MSSQL, Cubrid, PostgeSQL, MariaDB, Sybase 등 국내외 다양한 DBMS의 암복호화 펑션 삽입 지원 - 다양한 국내외 표준 암호화 알고리즘 지원 * ARIA 128/256/512, SEED, TDES, AES 12…",
+            "page": 1,
+            "occurrences": 2,
+            "impact": -12,
+            "explanation": "복수 플랫폼과의 상호운용성을 요구해 단일 공급자 종속을 일부 완화합니다.",
+            "alternatives": []
+          }
+        ],
+        "topTerms": [
+          "Oracle"
+        ],
+        "summary": "Oracle 제품군 지정 신호가 핵심 위험으로 확인됐습니다. 완화 신호 1건도 함께 반영했습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "kornu-backup",
+      "title": "백업시스템 개선 사업",
+      "institution": "나사렛대학교",
+      "date": "2025-06-20",
+      "bidNumber": "R25BK00917733",
+      "pages": 3,
+      "fileName": "07_storage_backup_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00917733&bidPbancOrd=000&fileSeq=3&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00917733&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 83,
+        "level": "high",
+        "levelLabel": "높은 위험",
+        "confidence": 77,
+        "textLength": 2771,
+        "findingCount": 4,
+        "positiveSignals": 4,
+        "mitigationCount": 1,
+        "findings": [
+          {
+            "id": "vmware-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "VMware 제품군 지정",
+            "term": "Vmware",
+            "snippet": "…4 port 이상 제공 ◦ 단일 LUN의 최대 크기가 256TB 이상을 지원할 것 ◦ IOPS, Thoughput에 대한 QoS 제공 ◦ 스토리지 레벨에서 Vmware Datastore(VMFS) 제공 ◦ 캐시 확장용 SSD 기능 지원 ◦ 1000개 이상의 볼륨 생성 지원 ◦ 500개 이상의 파일시스템 생성 지원 ◦ RAID 1/0, 5, 6 모두 지원 가능할 것 ◦ Shelf 내 다른 크기의 SSD 혼용…",
+            "page": 1,
+            "occurrences": 6,
+            "impact": 40,
+            "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커집니다.",
+            "alternatives": [
+              "KVM/QEMU + Proxmox VE",
+              "OpenStack",
+              "Apache CloudStack"
+            ]
+          },
+          {
+            "id": "microsoft-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Microsoft 서버 스택 지정",
+            "term": "Hyper-V",
+            "snippet": "…함. 물 품 규 격 서 부서 : 정보혁신팀 품명 : 프로그램 수량 : 11식 1. 기본사양 : 구분 기능 및 규격 ◦ VMware, Nutanix, Hyper-V, Proxmox, Oracle KVM 및 RHV 에이전트리스 백업기능 제공 ◦ 전체, 증분 및 합성 풀 백업기능 제공 ◦ 윈도우/리눅스 물리서버 및 가상머신 (에이전트 설치한 VM 포함) 장애 시 백업본으로 VMware에 즉시 가상머신으로 서…",
+            "page": 3,
+            "occurrences": 4,
+            "impact": 29,
+            "explanation": "운영체제·DB·디렉터리 서비스를 하나의 상용 생태계로 고정할 가능성이 있습니다.",
+            "alternatives": [
+              "Linux LTS",
+              "PostgreSQL",
+              "FreeIPA/Samba AD"
+            ]
+          },
+          {
+            "id": "oracle-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Oracle 제품군 지정",
+            "term": "Oracle KVM",
+            "snippet": "…서 : 정보혁신팀 품명 : 프로그램 수량 : 11식 1. 기본사양 : 구분 기능 및 규격 ◦ VMware, Nutanix, Hyper-V, Proxmox, Oracle KVM 및 RHV 에이전트리스 백업기능 제공 ◦ 전체, 증분 및 합성 풀 백업기능 제공 ◦ 윈도우/리눅스 물리서버 및 가상머신 (에이전트 설치한 VM 포함) 장애 시 백업본으로 VMware에 즉시 가상머신으로 서비스 제공 ◦ 다양한 데이터베이스(O…",
+            "page": 3,
+            "occurrences": 3,
+            "impact": 6,
+            "explanation": "DBMS·WAS·스토리지 계층의 Oracle 제품 지정은 라이선스와 마이그레이션 비용을 동시에 높일 수 있습니다. 다만 이 문맥은 복수 플랫폼 지원 목록이므로 위험도를 크게 낮춰 반영했습니다.",
+            "alternatives": [
+              "PostgreSQL",
+              "MariaDB",
+              "WildFly/Quarkus"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "제조사로부터 발행된 물품공급확약서 및 기술지원 확약서",
+            "snippet": "…구성 후 안정적인 운영을 위한 안정화 기간 동안 상주하여 모니터링 지원해야 함. - 구축에 필요한 기술지원 및 자재(모듈 및 케이블 등)를 제공하여야 한다. - 제조사로부터 발행된 물품공급확약서 및 기술지원 확약서 원본을 제출해야 함. - 무상유지보수(1년) 기간 월 1회 점검 및 보고서 제출해야 함. 물 품 규 격 서 부서 : 정보혁신팀 품명 : 서버 수량 : 1식 1. 기본사양 : 구분 기능 및 규격 ◦ Intel Xeon CPU (2.8GHz/…",
+            "page": 1,
+            "occurrences": 2,
+            "impact": 20,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          },
+          {
+            "id": "broad-interoperability",
+            "category": "mitigation",
+            "categoryLabel": "완화 신호",
+            "title": "복수 플랫폼 상호운용성",
+            "term": "VMware, Nutanix, Hyper-V, Proxmox",
+            "snippet": "…1회 점검 및 보고서 제출해야 함. 물 품 규 격 서 부서 : 정보혁신팀 품명 : 프로그램 수량 : 11식 1. 기본사양 : 구분 기능 및 규격 ◦ VMware, Nutanix, Hyper-V, Proxmox, Oracle KVM 및 RHV 에이전트리스 백업기능 제공 ◦ 전체, 증분 및 합성 풀 백업기능 제공 ◦ 윈도우/리눅스 물리서버 및 가상머신 (에이전트 설치한 VM 포함) 장애 시 백업본으로 VMware에 즉시 가상머신으로 서비스 제공 ◦…",
+            "page": 3,
+            "occurrences": 1,
+            "impact": -12,
+            "explanation": "복수 플랫폼과의 상호운용성을 요구해 단일 공급자 종속을 일부 완화합니다.",
+            "alternatives": []
+          }
+        ],
+        "topTerms": [
+          "Vmware",
+          "Hyper-V",
+          "제조사로부터 발행된 물품공급확약서 및 기술지원 확약서",
+          "Oracle KVM"
+        ],
+        "summary": "VMware 제품군 지정, Microsoft 서버 스택 지정, 제조사·총판 확약서 요구 신호가 핵심 위험으로 확인됐습니다. 완화 신호 1건도 함께 반영했습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "kftc-ai-infra",
+      "title": "전원적 AI 통합 인프라 구축 관련 전산기기 도입",
+      "institution": "금융결제원",
+      "date": "2025-07-04",
+      "bidNumber": "R25BK00943387",
+      "pages": 33,
+      "fileName": "08_control_room_server_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00943387&bidPbancOrd=000&fileSeq=2&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00943387&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 71,
+        "level": "high",
+        "levelLabel": "높은 위험",
+        "confidence": 83,
+        "textLength": 14807,
+        "findingCount": 3,
+        "positiveSignals": 3,
+        "mitigationCount": 1,
+        "findings": [
+          {
+            "id": "vmware-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "VMware 제품군 지정",
+            "term": "vMotion",
+            "snippet": "…2대 - 주센터(2) 통합관제용 물리서버 2대 - 주센터(2) H/W 테스트용 물리서버 1대 - 주센터(1) 재해복구용 물리서버 1대 - IDC(1) vMotion 네트워크 장비 2대 - 주센터(2, 실업무용 스위치) VMware Cloud Foundation 128식 - core 단위, 3년 기준 OS 라이선스 7식 - 3년 기준 Ontune (서버성능관리) 4 서버보안 3 계정관리 3 추적감사 3…",
+            "page": 3,
+            "occurrences": 6,
+            "impact": 40,
+            "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커집니다.",
+            "alternatives": [
+              "KVM/QEMU + Proxmox VE",
+              "OpenStack",
+              "Apache CloudStack"
+            ]
+          },
+          {
+            "id": "other-commercial-products",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "상용 솔루션명 지정",
+            "term": "Ontune",
+            "snippet": "…2대 - 주센터(2, 실업무용 스위치) VMware Cloud Foundation 128식 - core 단위, 3년 기준 OS 라이선스 7식 - 3년 기준 Ontune (서버성능관리) 4 서버보안 3 계정관리 3 추적감사 3 서버관리 비밀번호관리 3 S/W (단독용) 취약점진단 3 모니터링 3 S/W Ontune 6 자산관리 3 서버보안 5 계정관리 7 추적감사 7 서버관리 비밀번호관리 7…",
+            "page": 3,
+            "occurrences": 11,
+            "impact": 30,
+            "explanation": "다수 상용 솔루션을 제품명 기준으로 나열해 후속 유지관리와 연계 개발이 기존 공급망에 의존할 수 있습니다.",
+            "alternatives": [
+              "기능·SLA 중심 사양",
+              "표준 API 제공 의무",
+              "데이터 이관·종료 지원 조건"
+            ]
+          },
+          {
+            "id": "redhat-subscription",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Red Hat 배포판 지정",
+            "term": "Red Hat Enterprise Linux",
+            "snippet": "…TB NVMe 2개 데이터용 ㅇ 3.84TB NVMe 4개 이상 디스크 NIC ㅇ 10G 4 Port 2개, 1G 4 Port 2개 운영체제 ㅇ Red Hat Enterprise Linux 8.10 이상 1개 (Linux OS) Ontune ㅇ 물리서버용 라이선스 Polestar ㅇ 물리서버용 라이선스 S/W ㅇ 계정관리 ㅇ 추적감사 ㅇ 서버보안 세부 사항은 입찰 기타 ㅇ 비밀번호 관리 참가자에게 별도 제공 ㅇ 취…",
+            "page": 13,
+            "occurrences": 5,
+            "impact": 19,
+            "explanation": "리눅스 요구를 기능이나 지원 수준이 아니라 특정 배포판으로 한정하고 있습니다.",
+            "alternatives": [
+              "Rocky Linux",
+              "AlmaLinux",
+              "Ubuntu LTS",
+              "동등 지원수준 배포판 허용"
+            ]
+          },
+          {
+            "id": "explicit-alternative",
+            "category": "mitigation",
+            "categoryLabel": "완화 신호",
+            "title": "대체 제품 명시 허용",
+            "term": "대체 제품으로 제안 가능",
+            "snippet": "…기능 제공 가상화 ㅇ GPU 가상화 제공 ㅇ VMware Cloud Foundation (서버 수량 및 사양에 맞게 제안) - 아래 요건을 충족할 경우 대체 제품으로 제안 가능 S/W ㅇ VM 무중단 이동(Live Migration) 기능 제공 Hypervisor ㅇ VM 고가용성(High Availability) 기능 제공 ㅇ 인수일로부터 3년 이상 사용 가능한 라이선스 제공 ㅇ 가상서버 개수에 제한 없이 사용…",
+            "page": 14,
+            "occurrences": 3,
+            "impact": -18,
+            "explanation": "동등 제품이나 대체 제품의 제안을 명시적으로 허용합니다.",
+            "alternatives": []
+          }
+        ],
+        "topTerms": [
+          "vMotion",
+          "Ontune",
+          "Red Hat Enterprise Linux"
+        ],
+        "summary": "VMware 제품군 지정, 상용 솔루션명 지정, Red Hat 배포판 지정 신호가 핵심 위험으로 확인됐습니다. 완화 신호 1건도 함께 반영했습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "daegu-cadence",
+      "title": "교육운영을 위한 Cadence 라이선스 구매",
+      "institution": "대구대학교 산학협력단",
+      "date": "2025-03-07",
+      "bidNumber": "R25BK00692797",
+      "pages": 2,
+      "fileName": "09_ic_design_tool_spec.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00692797&bidPbancOrd=000&fileSeq=3&fileType=",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00692797&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 75,
+        "level": "high",
+        "levelLabel": "높은 위험",
+        "confidence": 72,
+        "textLength": 2149,
+        "findingCount": 3,
+        "positiveSignals": 3,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "cadence-platform",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Cadence 설계 플랫폼 지정",
+            "term": "Cadence University Program",
+            "snippet": "물 품 사 양 서 COMMODITY DESCRIPTION 1. 품명 IC설계 Tool(Cadence University Program Package) 2. 수량 1set 3. 작성일 2025년 2월 27일 4. 물품분류번호 43232102 5. 세부사양 (Specifications) A. 장비 특성 및 품질 1.Redhat linux 환경(Red Hat Enterprise…",
+            "page": 1,
+            "occurrences": 9,
+            "impact": 49,
+            "explanation": "제품군과 세부 모듈까지 고정되어 교육·설계 데이터와 운영 절차가 단일 공급자 생태계에 묶일 수 있습니다.",
+            "alternatives": [
+              "KLayout",
+              "Xschem + ngspice",
+              "OpenROAD (디지털 플로우)"
+            ]
+          },
+          {
+            "id": "redhat-subscription",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Red Hat 배포판 지정",
+            "term": "Red Hat Enterprise Linux",
+            "snippet": "…5년 2월 27일 4. 물품분류번호 43232102 5. 세부사양 (Specifications) A. 장비 특성 및 품질 1.Redhat linux 환경(Red Hat Enterprise Linux 7.4이상 RHEL 7, 8, SLES10, SLES11 이상)에서 실행되어야 한다. 2.Cadence IC Software package Program은 대학교의 반도체설계교육을 효율적으로 실행하기 위하여 1년 단위로 License를 제공하는…",
+            "page": 1,
+            "occurrences": 2,
+            "impact": 15,
+            "explanation": "리눅스 요구를 기능이나 지원 수준이 아니라 특정 배포판으로 한정하고 있습니다.",
+            "alternatives": [
+              "Rocky Linux",
+              "AlmaLinux",
+              "Ubuntu LTS",
+              "동등 지원수준 배포판 허용"
+            ]
+          },
+          {
+            "id": "license-metric",
+            "category": "license-coupling",
+            "categoryLabel": "라이선스 결합",
+            "title": "공급자 고유 라이선스 단위 요구",
+            "term": "Time Based License",
+            "snippet": "…Software package Program은 대학교의 반도체설계교육을 효율적으로 실행하기 위하여 1년 단위로 License를 제공하는 공급시스템이어야 한다.(Time Based License/1 Year only) 3.대학은 Cadence software를 학술, 교육과정개설, 비영리 목적으로만 사용한다. 4.작업 결과물의 Monitor / Printer / Plotter로의 출력지원이 가능하여야 한다. 5.유기적인 설치운용을 위한…",
+            "page": 1,
+            "occurrences": 1,
+            "impact": 11,
+            "explanation": "코어·노드·사용자 단위의 특정 라이선스 구조를 규격으로 고정하면 장기 비용과 전환 제약이 커질 수 있습니다.",
+            "alternatives": [
+              "총소유비용(TCO) 비교",
+              "이용량 기반 중립적 지표",
+              "종료·이관 비용 의무 공개"
+            ]
+          }
+        ],
+        "topTerms": [
+          "Cadence University Program",
+          "Red Hat Enterprise Linux",
+          "Time Based License"
+        ],
+        "summary": "Cadence 설계 플랫폼 지정, Red Hat 배포판 지정, 공급자 고유 라이선스 단위 요구 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    },
+    {
+      "id": "chungcheong-maintenance",
+      "title": "2026학년도 전산장비 통합유지보수",
+      "institution": "충청대학교",
+      "date": "2026-02-06",
+      "bidNumber": "R26BK01322761",
+      "pages": 35,
+      "fileName": "10_it_maintenance_scope.pdf",
+      "sourceUrl": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01322761&bidPbancOrd=000&fileSeq=2&fileType=&prcmBsneSeCd=03",
+      "noticeUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01322761&bidPbancOrd=000",
+      "format": "PDF",
+      "analysis": {
+        "score": 100,
+        "level": "critical",
+        "levelLabel": "매우 높은 위험",
+        "confidence": 98,
+        "textLength": 22337,
+        "findingCount": 9,
+        "positiveSignals": 9,
+        "mitigationCount": 0,
+        "findings": [
+          {
+            "id": "korean-security-products",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "상용 보안 제품명 지정",
+            "term": "Chakra Max",
+            "snippet": "…00 1 웹방화벽 WAPPLES-2200 WAF 1 유해사이트차단 소만사 HYBoot NW2000 1 - 4 - 소만사 HYBoot BG500 1 Chakra Max - Chakra Max Server License (16core) 1 학사 - Chakra Max H/W (W-L8) DB접근제어시스템 DB SAFER gateway - DB Safer 4CPU License 1 도서관 - DS2000(DB…",
+            "page": 7,
+            "occurrences": 7,
+            "impact": 24,
+            "explanation": "기능·성능 대신 제품명과 버전을 직접 지정해 대체 제품의 입찰 참여를 제한할 수 있습니다.",
+            "alternatives": [
+              "요구 기능 중심 규격",
+              "CC·GS 등 검증 기준 + 동등제품 허용",
+              "공개 비교시험 절차"
+            ]
+          },
+          {
+            "id": "vmware-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "VMware 제품군 지정",
+            "term": "VMware vSphere",
+            "snippet": "…0KVA:3대) 1 항온항습기 20RT 1 필터 12개 포함 패치관리시스템 TA-PRS S/W 1 단종으로제조사정책반영함 IP관리시스템 IpMentor 5 1 VMware vSphere Maintance 1 통합정보시스템 서버 가상화 Red Hat Enterprise Linux 기술지원 1 DNS 솔루션 S2DDS-5000 2 포탈 시스템 eXPortal Ver.2.0 2 SSO 솔루션 eXSignOn Ver 3.0 2 PKI인증…",
+            "page": 7,
+            "occurrences": 3,
+            "impact": 21,
+            "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커집니다.",
+            "alternatives": [
+              "KVM/QEMU + Proxmox VE",
+              "OpenStack",
+              "Apache CloudStack"
+            ]
+          },
+          {
+            "id": "oracle-stack",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Oracle 제품군 지정",
+            "term": "Oracle Database",
+            "snippet": "…DL380 G9 2 학사 DL360 G6 1 PC Filter HP 서버 DL380 G6 1 ERP DL380 G5 1 TGS 학사/도서관 DB - Oracle Database Enterprise Edition 2 - Oracle Real Application Clusters (이중화옵션) - Oracle Advanced Security Option (암호화옵션) ORACLE 통합 WAS - Oracle Coher…",
+            "page": 6,
+            "occurrences": 9,
+            "impact": 20,
+            "explanation": "DBMS·WAS·스토리지 계층의 Oracle 제품 지정은 라이선스와 마이그레이션 비용을 동시에 높일 수 있습니다.",
+            "alternatives": [
+              "PostgreSQL",
+              "MariaDB",
+              "WildFly/Quarkus"
+            ]
+          },
+          {
+            "id": "other-commercial-products",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "상용 솔루션명 지정",
+            "term": "TA-PRS",
+            "snippet": "…W2000 1 서버접근제어 Hi-Tam 4.0 1 UPS UPS(75KVA:2대, 10KVA:3대) 1 항온항습기 20RT 1 필터 12개 포함 패치관리시스템 TA-PRS S/W 1 단종으로제조사정책반영함 IP관리시스템 IpMentor 5 1 VMware vSphere Maintance 1 통합정보시스템 서버 가상화 Red Hat Enterprise Linux 기술지원 1 DNS 솔루션 S2DDS-5000 2 포탈…",
+            "page": 7,
+            "occurrences": 8,
+            "impact": 17,
+            "explanation": "다수 상용 솔루션을 제품명 기준으로 나열해 후속 유지관리와 연계 개발이 기존 공급망에 의존할 수 있습니다.",
+            "alternatives": [
+              "기능·SLA 중심 사양",
+              "표준 API 제공 의무",
+              "데이터 이관·종료 지원 조건"
+            ]
+          },
+          {
+            "id": "redhat-subscription",
+            "category": "named-product",
+            "categoryLabel": "특정 제품",
+            "title": "Red Hat 배포판 지정",
+            "term": "Red Hat Enterprise Linux",
+            "snippet": "…A-PRS S/W 1 단종으로제조사정책반영함 IP관리시스템 IpMentor 5 1 VMware vSphere Maintance 1 통합정보시스템 서버 가상화 Red Hat Enterprise Linux 기술지원 1 DNS 솔루션 S2DDS-5000 2 포탈 시스템 eXPortal Ver.2.0 2 SSO 솔루션 eXSignOn Ver 3.0 2 PKI인증 솔루션 MagicLine4Web 4.0 1 리포팅 솔루션 OZ Report V7.0 1 SOC…",
+            "page": 7,
+            "occurrences": 1,
+            "impact": 8,
+            "explanation": "리눅스 요구를 기능이나 지원 수준이 아니라 특정 배포판으로 한정하고 있습니다.",
+            "alternatives": [
+              "Rocky Linux",
+              "AlmaLinux",
+              "Ubuntu LTS",
+              "동등 지원수준 배포판 허용"
+            ]
+          },
+          {
+            "id": "hardware-coupling",
+            "category": "ecosystem-coupling",
+            "categoryLabel": "기존 환경 결합",
+            "title": "특정 하드웨어 생태계 결합",
+            "term": "IBM X3550",
+            "snippet": "…산 기술 습득을 위한 전문기술 IT교육지원 - 3 - Ⅱ. 세부 수행업무 1. 통합 유지보수 대상 장비 목록 구 분 장 비 명(시스템사양) 수량 비고 IBM X3550M4 SERVER(TMS) 1 IBM 서버 IBM X3650M4 SERVER(ESM) 1 IBM X3650M5 1 응용 및 DB서버 IBM X3650M5 1 웹서버 도서관 서버 IBM X3650M5 1 멀티미디어 및 전자자료서버 Dell…",
+            "page": 6,
+            "occurrences": 5,
+            "impact": 25,
+            "explanation": "특정 장비 또는 어플라이언스와의 결합 조건이 소프트웨어 대체 가능성을 좁힐 수 있습니다.",
+            "alternatives": [
+              "표준 API·프로토콜 기준 명시",
+              "동등 성능 장비 허용",
+              "호환성 검증 절차 공개"
+            ]
+          },
+          {
+            "id": "supplier-certification",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "제조사·총판 확약서 요구",
+            "term": "제조사 또는 공급사의 기술지원확약서",
+            "snippet": "…에 따라 보고를 철저하게 하여야 한다. ⑶ 계약 후 IBM 장비 / Cisco Network 장비 / Oracle DBMS S/W 및 솔루션(S/W)에 대한 제조사 또는 공급사의 기술지원확약서를 제출해야 한다. ⑷ 계약사가 유지 보수하는 정보시스템은 본교의 신뢰도에 절대적인 영향을 미치는 것으로 H/W, S/W, Network, DB Account 등은 완벽한 정보보안이 요구되는 가장 중요한 자 원임을 숙지하여야 한다. ⑸ 계약사…",
+            "page": 18,
+            "occurrences": 1,
+            "impact": 18,
+            "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+            "alternatives": [
+              "객관적 기술인력·SLA 증빙",
+              "제조사와 무관한 역량 인증",
+              "에스크로·전환지원 계획"
+            ]
+          },
+          {
+            "id": "authorized-partner",
+            "category": "supplier-gate",
+            "categoryLabel": "공급자 제한",
+            "title": "공식 파트너·리셀러 자격 요구",
+            "term": "IBM, Cisco Partner",
+            "snippet": "…업은 입찰 및 계약에 참여할 수 없습니다. 마. 주전산기 장애 시 신속한 장비, 부품 교체를 위하여 장비제조업체의 서 비스파트너계약서를 제출할 수 있는 업체(IBM, Cisco Partner의 조직) 바. 과업지시서에 명시된 과업내역에 따른 본 용역을 수행할 수 있는 업체 사. 현장설명회 참가한 업체 4. 사업범위 가. 유지보수 범위 ⑴ 유지정비보수는 장애발생을 미연에 방지하기 위한 정기예방보수와 기 발생된 장애제거 를 위한…",
+            "page": 4,
+            "occurrences": 1,
+            "impact": 15,
+            "explanation": "특정 공급자의 파트너 지위가 입찰 또는 수행 조건이 되면 경쟁 가능한 사업자 수가 줄어듭니다.",
+            "alternatives": [
+              "동등 경력·자격 인정",
+              "공개된 기술시험",
+              "복수 공급채널 허용"
+            ]
+          },
+          {
+            "id": "license-metric",
+            "category": "license-coupling",
+            "categoryLabel": "라이선스 결합",
+            "title": "공급자 고유 라이선스 단위 요구",
+            "term": "User License",
+            "snippet": "…개발툴) 1 평생직업교육대학 E-book 솔루션 Rise7 Enterprise 1 SensMail Cloud (CSAP)+NCP(IaaS포함) : 기본 50 User License : 추가 300 User License 센스메일 클라우드 1 연계메일발송 SensProxy Svr (NCP인프라 포 함) : 75K/월 요금제 ※ 세부내역은 입찰 참여 업체에 한하여 제공 - 5 - 2. 분야별 유지보수 세부내용 가. 공…",
+            "page": 7,
+            "occurrences": 2,
+            "impact": 13,
+            "explanation": "코어·노드·사용자 단위의 특정 라이선스 구조를 규격으로 고정하면 장기 비용과 전환 제약이 커질 수 있습니다.",
+            "alternatives": [
+              "총소유비용(TCO) 비교",
+              "이용량 기반 중립적 지표",
+              "종료·이관 비용 의무 공개"
+            ]
+          }
+        ],
+        "topTerms": [
+          "IBM X3550",
+          "Chakra Max",
+          "VMware vSphere",
+          "Oracle Database",
+          "제조사 또는 공급사의 기술지원확약서"
+        ],
+        "summary": "특정 하드웨어 생태계 결합, 상용 보안 제품명 지정, VMware 제품군 지정 신호가 핵심 위험으로 확인됐습니다.",
+        "methodology": "제품·공급자·기존 환경·라이선스·포맷 신호를 가중 합산하고, 동등제품·상호운용성·개방형 표준 문구는 감점했습니다. 유지관리 대상 목록의 단순 제품 언급은 별도 할인했습니다."
+      }
+    }
+  ]
+}
