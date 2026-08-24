@@ -1,0 +1,193 @@
+{
+  "$schema": "./rules-ko.schema.json",
+  "schemaVersion": "1.0",
+  "rulePackVersion": "2026.08",
+  "locale": "ko-KR",
+  "description": "한국 공공조달 문서의 제품 고정, 공급자 제한, 기존 환경 결합, 라이선스 결합, 폐쇄형 포맷 신호를 찾는 공개 규칙 팩",
+  "riskRules": [
+    {
+      "id": "vmware-stack",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "VMware 제품군 지정",
+      "pattern": "VMware\\s*(?:vSphere|Cloud Foundation|ESXi|vCenter|Horizon)?|vMotion|Storage\\s+vMotion",
+      "baseImpact": 24,
+      "repeatBonus": 3,
+      "explanation": "특정 가상화 제품군과 전용 관리·이관 기능을 직접 지정하면 다른 하이퍼바이저의 참여 비용이 커질 수 있습니다.",
+      "alternatives": ["KVM/QEMU 기반 구성", "OpenStack 또는 Apache CloudStack", "동등 기능·성능 기준과 전환시험 명시"]
+    },
+    {
+      "id": "cadence-platform",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "Cadence 설계 플랫폼 지정",
+      "pattern": "Cadence(?:\\s+University\\s+Program)?|Virtuoso(?:\\s+\\w+){0,4}|Spectre(?:\\s+\\w+){0,4}",
+      "baseImpact": 27,
+      "repeatBonus": 4,
+      "explanation": "제품군과 세부 모듈을 직접 고정하면 설계 데이터와 운영 절차가 단일 공급자 생태계에 묶일 수 있습니다.",
+      "alternatives": ["기능·정확도·호환 데이터 기준으로 기술", "KLayout 또는 Xschem/ngspice 검토", "표준 교환 포맷과 이관 시험 요구"]
+    },
+    {
+      "id": "oracle-stack",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "Oracle 제품군 지정",
+      "pattern": "Oracle\\s*(?:Database|RAC|Real Application Clusters|WebLogic|Coherence|ZFS|KVM)?",
+      "baseImpact": 19,
+      "repeatBonus": 3,
+      "explanation": "DBMS·WAS·스토리지 계층의 제품 고정은 라이선스와 마이그레이션 비용을 함께 높일 수 있습니다.",
+      "alternatives": ["SQL·JDBC 등 표준 인터페이스 기준", "PostgreSQL 또는 MariaDB 검토", "데이터 이관·종료 지원 조건"]
+    },
+    {
+      "id": "microsoft-stack",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "Microsoft 서버 스택 지정",
+      "pattern": "Microsoft\\s+Windows\\s+Server|Windows\\s+Server\\s*20\\d{2}|SQL\\s+Server\\s*20\\d{2}|Active\\s+Directory|Hyper-V",
+      "baseImpact": 17,
+      "repeatBonus": 2,
+      "explanation": "운영체제·DB·디렉터리 서비스를 하나의 상용 생태계로 고정할 가능성이 있습니다.",
+      "alternatives": ["기능·SLA·프로토콜 중심 요구", "Linux LTS와 PostgreSQL 검토", "LDAP·Kerberos 등 표준 기반 상호운용"]
+    },
+    {
+      "id": "redhat-subscription",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "Red Hat 배포판 지정",
+      "pattern": "Red\\s*Hat\\s+Enterprise\\s+Linux|\\bRHEL\\s*[789]?(?:\\.\\d+)?",
+      "baseImpact": 11,
+      "repeatBonus": 2,
+      "explanation": "리눅스 요구를 기능이나 지원 수준이 아니라 특정 배포판으로 한정할 수 있습니다.",
+      "alternatives": ["지원기간·보안패치 SLA로 정의", "동등 엔터프라이즈 리눅스 허용", "표준 컨테이너 기반 이식성 확보"]
+    },
+    {
+      "id": "hardware-coupling",
+      "category": "ecosystem-coupling",
+      "categoryLabel": "기존 환경 결합",
+      "title": "특정 하드웨어 생태계 결합",
+      "pattern": "HPE\\s+SimpliVity|IBM\\s+(?:FlashSystem|E950|S922|E870|X\\d{4})|Hitachi\\s+VSP|NetApp",
+      "baseImpact": 15,
+      "repeatBonus": 2,
+      "explanation": "특정 장비 또는 어플라이언스와의 직접 결합 조건이 소프트웨어 대체 가능성을 좁힐 수 있습니다.",
+      "alternatives": ["표준 API·프로토콜 기준 명시", "동등 성능 장비 허용", "공개된 호환성 검증 절차"]
+    },
+    {
+      "id": "korean-security-products",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "상용 보안 제품명 지정",
+      "pattern": "알약(?:\\s*(?:서버|내PC지키미|PMS)?\\s*\\d+(?:\\.\\d+)?)?|HIWARE\\s+PSM|iGRIFFIN|SolidStep|Zenius-SMS|V3\\s+Net|KSignSecureDB|Chakra\\s+Max|DB\\s+SAFER|MagicLine4Web",
+      "baseImpact": 24,
+      "repeatBonus": 3,
+      "explanation": "기능·성능 대신 제품명과 버전을 직접 지정하면 대체 제품의 입찰 참여를 제한할 수 있습니다.",
+      "alternatives": ["요구 기능과 성능 중심 규격", "필요한 인증 + 동등제품 허용", "공개 비교시험 절차"]
+    },
+    {
+      "id": "other-commercial-products",
+      "category": "named-product",
+      "categoryLabel": "특정 제품",
+      "title": "상용 솔루션명 지정",
+      "pattern": "Ontune|Polestar|OZ\\s+Report|eXPortal|eXSignOn|eXbuilder5|SensMail\\s+Cloud|IpMentor|TA-PRS",
+      "baseImpact": 18,
+      "repeatBonus": 2,
+      "explanation": "상용 솔루션을 제품명 기준으로 고정하면 후속 유지관리와 연계 개발이 기존 공급망에 의존할 수 있습니다.",
+      "alternatives": ["기능·SLA 중심 사양", "표준 API 제공 의무", "데이터 이관·종료 지원 조건"]
+    },
+    {
+      "id": "supplier-certification",
+      "category": "supplier-gate",
+      "categoryLabel": "공급자 제한",
+      "title": "제조사·총판 확약서 요구",
+      "pattern": "(?:제조사|총판|공급사).{0,32}(?:기술지원|정품공급|제품공급|물품공급).{0,10}확약서|Manufacture(?:r)?['’]?s\\s+Certification",
+      "baseImpact": 22,
+      "repeatBonus": 2,
+      "explanation": "제조사 또는 총판이 발급하는 확약서는 독립 유지보수 사업자와 신규 공급자의 참여 장벽이 될 수 있습니다.",
+      "alternatives": ["객관적 기술인력·SLA 증빙", "제조사와 무관한 역량 인증", "에스크로·전환지원 계획"]
+    },
+    {
+      "id": "authorized-partner",
+      "category": "supplier-gate",
+      "categoryLabel": "공급자 제한",
+      "title": "공식 파트너·리셀러 자격 요구",
+      "pattern": "공식\\s*(?:리셀러|파트너)|(?:IBM|Cisco|Oracle|VMware).{0,14}(?:Partner|파트너)|제조사가\\s+인정하는\\s+기술력",
+      "baseImpact": 19,
+      "repeatBonus": 2,
+      "explanation": "특정 공급자의 파트너 지위가 입찰 또는 수행 조건이 되면 경쟁 가능한 사업자 수가 줄어듭니다.",
+      "alternatives": ["동등 경력·자격 인정", "공개된 기술시험", "복수 공급채널 허용"]
+    },
+    {
+      "id": "incumbent-compatibility",
+      "category": "ecosystem-coupling",
+      "categoryLabel": "기존 환경 결합",
+      "title": "기존 제품과의 직접 호환 강제",
+      "pattern": "기\\s*운영\\s*중인.{0,45}(?:통합관리|호환|연계)|(?:VMware|HPE).{0,30}Compatibility\\s+Guide|(?:HPE|VMware).{0,30}(?:인증|호환)|기존.{0,30}(?:제품|솔루션|HPE|VMware).{0,24}(?:호환|연계|통합관리)",
+      "baseImpact": 20,
+      "repeatBonus": 2,
+      "explanation": "기존 제품의 전용 호환 목록이나 관리도구 연결을 필수화하면 신규 대안이 구조적으로 불리할 수 있습니다.",
+      "alternatives": ["표준 인터페이스로 호환성 정의", "PoC 기반 동등성 검증", "마이그레이션 비용 별도 평가"]
+    },
+    {
+      "id": "license-metric",
+      "category": "license-coupling",
+      "categoryLabel": "라이선스 결합",
+      "title": "공급자 고유 라이선스 단위 요구",
+      "pattern": "(?:Core|User|Node)\\s+License|License\\s+Pack|\\d+년(?:간)?\\s*(?:구독|라이선스)|(?:구독|라이선스).{0,12}\\d+년(?:간)?|Time\\s+Based\\s+License|CAL\\s*(?:포함|:)",
+      "baseImpact": 10,
+      "repeatBonus": 1,
+      "explanation": "코어·노드·사용자 단위의 특정 라이선스 구조를 규격으로 고정하면 장기 비용과 전환 제약이 커질 수 있습니다.",
+      "alternatives": ["총소유비용 비교", "이용량 기반 중립적 지표", "종료·이관 비용 공개"]
+    },
+    {
+      "id": "proprietary-hwp-submission",
+      "category": "proprietary-format",
+      "categoryLabel": "제출 포맷 제한",
+      "title": "HWP 계열 단일 제출 형식 요구",
+      "pattern": "HWP(?:X)?\\s*(?:파일|형식|포맷)(?:로만|으로만|로)?\\s*제출|한글\\s*(?:파일|문서)(?:로만|으로만|로)\\s*제출",
+      "baseImpact": 8,
+      "repeatBonus": 1,
+      "explanation": "특정 편집 도구에 치우친 단일 제출 형식은 접근성과 도구 선택권을 제한할 수 있습니다. PDF 단독 제출은 이 규칙에 포함하지 않습니다.",
+      "alternatives": ["PDF/A와 ODF 병행", "ODF·OOXML 중 선택 허용", "기계판독 가능한 텍스트 첨부"]
+    },
+    {
+      "id": "closed-interface",
+      "category": "ecosystem-coupling",
+      "categoryLabel": "기존 환경 결합",
+      "title": "전용 인터페이스·포맷 종속",
+      "pattern": "전용\\s*(?:API|프로토콜|포맷|파일형식)|독점\\s*(?:API|프로토콜|포맷)|해당\\s*제품에서만\\s*(?:동작|지원)",
+      "baseImpact": 20,
+      "repeatBonus": 2,
+      "explanation": "전용 인터페이스나 독점 포맷을 필수화하면 다른 구현체와 데이터 이동 가능성이 낮아집니다.",
+      "alternatives": ["공개 표준 또는 공개 API", "데이터 내보내기 규격", "독립 상호운용 시험"]
+    }
+  ],
+  "mitigationRules": [
+    {
+      "id": "explicit-alternative",
+      "title": "대체 제품 명시 허용",
+      "pattern": "대체\\s*제품으로\\s*제안\\s*가능|동등\\s*(?:또는)?\\s*그\\s*이상의?\\s*(?:제품|규격)|동등\\s*이상의?\\s*제품|동등제품\\s*허용",
+      "impact": -18,
+      "explanation": "동등 제품이나 대체 제품의 제안을 명시적으로 허용합니다."
+    },
+    {
+      "id": "broad-interoperability",
+      "title": "복수 플랫폼 상호운용성",
+      "pattern": "VMware,?\\s*Nutanix,?\\s*Hyper-V,?\\s*Proxmox|Oracle,?\\s*DB2,?\\s*Tibero,?\\s*MySQL|다양한\\s*(?:국내외\\s*)?(?:DBMS|운영체제|플랫폼)",
+      "impact": -12,
+      "explanation": "복수 플랫폼과의 상호운용성을 요구해 단일 공급자 종속을 일부 완화합니다."
+    },
+    {
+      "id": "open-standards",
+      "title": "개방형 표준·오픈소스 우선",
+      "pattern": "개방형\\s*표준|오픈\\s*스탠다드|오픈소스|공개\\s*API|ODF|OpenDocument",
+      "impact": -15,
+      "explanation": "개방형 표준 또는 오픈소스 대안을 명시합니다."
+    },
+    {
+      "id": "migration-exit-plan",
+      "title": "데이터 이관·종료 계획",
+      "pattern": "데이터\\s*(?:이관|반출|내보내기)|종료\\s*(?:지원|계획)|벤더\\s*전환|마이그레이션\\s*(?:지원|계획)",
+      "impact": -8,
+      "explanation": "계약 종료와 공급자 전환을 위한 데이터 이동 조건을 포함합니다."
+    }
+  ]
+}

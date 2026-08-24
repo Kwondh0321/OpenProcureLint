@@ -1,0 +1,13 @@
+OpenProcureLint
+Copyright 2026 OpenProcureLint contributors
+
+Licensed under the Apache License, Version 2.0.
+
+This product includes third-party open-source software. Dependency names and
+versions are recorded in package.json and pnpm-lock.yaml. Each dependency
+remains subject to its own license and copyright notices.
+
+Tesseract.js and its language data are loaded for optional browser-local OCR.
+PDF.js is used for PDF parsing and page rendering. Hancom document support is
+implemented from publicly documented HWP/HWPX container structures and is not
+affiliated with or endorsed by Hancom Inc.

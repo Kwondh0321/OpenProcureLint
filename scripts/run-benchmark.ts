@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { analyzeText } from '../lib/analyzer.ts';
+import { analyzeText, ENGINE_VERSION, RULE_PACK_VERSION } from '../lib/analyzer.ts';
 
 const documents = [
   {
@@ -127,6 +128,7 @@ const documents = [
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const textRoot = resolve(projectRoot, '..', 'extracted_text');
+const sourceDocumentRoot = resolve(projectRoot, '..', 'source_docs');
 const outputDir = resolve(projectRoot, 'data');
 mkdirSync(outputDir, { recursive: true });
 
@@ -134,6 +136,7 @@ const results = documents.map(({ textFile, ...document }) => {
   const text = readFileSync(resolve(textRoot, textFile), 'utf8');
   return {
     ...document,
+    sha256: createHash('sha256').update(readFileSync(resolve(sourceDocumentRoot, document.fileName))).digest('hex'),
     format: 'PDF' as const,
     analysis: analyzeText(text),
   };
@@ -141,7 +144,8 @@ const results = documents.map(({ textFile, ...document }) => {
 
 const payload = {
   generatedAt: new Date().toISOString(),
-  engineVersion: '0.1.0',
+  engineVersion: ENGINE_VERSION,
+  rulePackVersion: RULE_PACK_VERSION,
   source: '나라장터 공개 첨부문서',
   documents: results,
 };

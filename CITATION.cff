@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "OpenProcureLint를 연구 또는 정책 분석에 사용했다면 이 소프트웨어를 인용해 주세요."
+title: "OpenProcureLint"
+type: software
+version: 0.2.0
+date-released: 2026-08-24
+license: Apache-2.0
+abstract: "Explainable vendor lock-in linting for Korean public procurement PDF, HWP, and HWPX documents."
+url: "https://openprocurelint.ssun7559.chatgpt.site"

@@ -18,8 +18,10 @@ import {
   SearchCheck,
   ShieldCheck,
   UploadCloud,
+  X,
 } from 'lucide-react';
 import benchmarkData from '@/data/benchmark-results.json';
+import evaluationData from '@/data/evaluation-results.json';
 import { analyzeText, type AnalysisResult, type Finding, type RiskLevel } from '@/lib/analyzer';
 import { extractDocument, type ParsedDocument } from '@/lib/parsers';
 
@@ -33,6 +35,7 @@ interface BenchmarkDocument {
   fileName: string;
   sourceUrl: string;
   noticeUrl: string;
+  sha256: string;
   format: 'PDF';
   analysis: AnalysisResult;
 }
@@ -51,6 +54,12 @@ const benchmark = benchmarkData as unknown as {
   documents: BenchmarkDocument[];
 };
 
+const evaluation = evaluationData as {
+  dataset: { cases: number; nature: string };
+  metrics: { precision: number; recall: number; f1: number; scoreGuardPassRate: number };
+  caveat: string;
+};
+
 const levelClass: Record<RiskLevel, string> = {
   critical: 'critical',
   high: 'high',
@@ -63,12 +72,16 @@ const categoryDescriptions: Record<string, string> = {
   'ecosystem-coupling': '기존 환경 결합',
   'supplier-gate': '공급자 자격 제한',
   'license-coupling': '라이선스 구조',
-  'proprietary-format': '폐쇄형 문서 포맷',
+  'proprietary-format': '제출 포맷 제한',
 };
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
+
+function escapeHtml(value: string | number): string {
+  return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character] ?? character));
 }
 
 function ScoreDial({ analysis, compact = false }: { analysis: AnalysisResult; compact?: boolean }) {
@@ -87,51 +100,48 @@ function RiskBadge({ analysis }: { analysis: AnalysisResult }) {
   return <span className={`risk-badge ${levelClass[analysis.level]}`}>{analysis.levelLabel}</span>;
 }
 
-function CategoryBars({ findings }: { findings: Finding[] }) {
+function CategoryBars({ analysis }: { analysis: AnalysisResult }) {
   const rows = useMemo(() => {
-    const totals = new Map<string, number>();
-    findings.filter((finding) => finding.impact > 0).forEach((finding) => {
-      totals.set(finding.category, (totals.get(finding.category) ?? 0) + finding.impact);
-    });
-    const max = Math.max(1, ...totals.values());
-    return Array.from(totals.entries())
-      .map(([category, value]) => ({ category, value, width: Math.max(8, Math.round((value / max) * 100)) }))
+    const max = Math.max(1, ...analysis.categoryScores.map((category) => category.cap));
+    return analysis.categoryScores
+      .map((category) => ({ category: category.category, value: category.capped, raw: category.raw, cap: category.cap, width: Math.max(8, Math.round((category.capped / max) * 100)) }))
       .sort((a, b) => b.value - a.value);
-  }, [findings]);
+  }, [analysis]);
 
   return (
     <div className="category-bars" aria-label="위험 범주별 기여도">
-      {rows.map((row) => (
+      {rows.length ? rows.map((row) => (
         <div className="category-row" key={row.category}>
           <div className="category-label">
             <span>{categoryDescriptions[row.category] ?? row.category}</span>
-            <strong>+{row.value}</strong>
+            <strong>+{row.value}{row.raw > row.cap ? ` · 상한 ${row.cap}` : ''}</strong>
           </div>
           <div className="bar-track"><span style={{ width: `${row.width}%` }} /></div>
         </div>
-      ))}
+      )) : <p className="empty-breakdown">직접적인 위험 신호가 없습니다.</p>}
     </div>
   );
 }
 
-function Findings({ findings, limit }: { findings: Finding[]; limit?: number }) {
+function Findings({ findings, limit, format = 'PDF' }: { findings: Finding[]; limit?: number; format?: ParsedDocument['format'] }) {
   const visible = typeof limit === 'number' ? findings.slice(0, limit) : findings;
   return (
     <div className="findings-list">
       {visible.map((finding) => (
         <article className={`finding-card ${finding.impact < 0 ? 'mitigation' : ''}`} key={finding.id}>
           <div className="finding-head">
-            <span className="finding-category">{finding.categoryLabel}</span>
+            <span className="finding-category">{finding.categoryLabel} · {finding.contextLabel}</span>
             <span className={`impact ${finding.impact < 0 ? 'negative' : ''}`}>
               {finding.impact > 0 ? '+' : ''}{finding.impact}점
             </span>
           </div>
           <h4>{finding.title}</h4>
           <blockquote>
-            {finding.page ? <span className="page-tag">p.{finding.page}</span> : null}
+            {finding.page ? <span className="page-tag">{format === 'PDF' ? `p.${finding.page}` : `구간 ${finding.page}`}</span> : null}
             “{finding.snippet}”
           </blockquote>
           <p>{finding.explanation}</p>
+          <small className="evidence-strength">근거 강도 {finding.evidenceStrength}/100 · 통계적 정확도가 아님</small>
           {finding.alternatives.length ? (
             <div className="alternatives">
               <span>검토할 대안</span>
@@ -147,6 +157,7 @@ function Findings({ findings, limit }: { findings: Finding[]; limit?: number }) 
 export default function Home() {
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [stage, setStage] = useState<'idle' | 'reading' | 'result' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState('');
@@ -158,10 +169,13 @@ export default function Home() {
 
   const selectedSample = benchmark.documents.find((document) => document.id === selectedSampleId) ?? benchmark.documents[0];
   const averageScore = Math.round(benchmark.documents.reduce((total, document) => total + document.analysis.score, 0) / benchmark.documents.length);
-  const highRiskCount = benchmark.documents.filter((document) => document.analysis.score >= 65).length;
+  const highRiskCount = benchmark.documents.filter((document) => document.analysis.score >= 60).length;
   const totalPages = benchmark.documents.reduce((total, document) => total + document.pages, 0);
 
   async function handleFile(file: File) {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setError('');
     setUploadResult(null);
     setStage('reading');
@@ -169,11 +183,16 @@ export default function Home() {
     setProgressMessage('파일 형식을 확인하는 중');
     setShowAllFindings(false);
     try {
-      const parsed = await extractDocument(file, (nextProgress, message) => {
-        setProgress(nextProgress);
-        setProgressMessage(message);
+      const parsed = await extractDocument(file, {
+        signal: controller.signal,
+        enableOcr: true,
+        onProgress: (nextProgress, message) => {
+          setProgress(nextProgress);
+          setProgressMessage(message);
+        },
       });
-      setProgress(88);
+      if (controller.signal.aborted) return;
+      setProgress(93);
       setProgressMessage('종속성 신호를 교차 검사하는 중');
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const analysis = analyzeText(parsed.text);
@@ -183,12 +202,21 @@ export default function Home() {
       setStage('result');
       window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
     } catch (reason) {
+      if (reason instanceof Error && reason.name === 'AbortError') {
+        setStage('idle');
+        setProgress(0);
+        return;
+      }
       setError(reason instanceof Error ? reason.message : '문서를 분석하지 못했습니다.');
       setStage('error');
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
     }
   }
 
   function resetUpload() {
+    abortRef.current?.abort();
+    abortRef.current = null;
     setStage('idle');
     setUploadResult(null);
     setError('');
@@ -208,6 +236,7 @@ export default function Home() {
         format: uploadResult.parsed.format,
         pages: uploadResult.parsed.pages,
         warnings: uploadResult.parsed.warnings,
+        extraction: uploadResult.parsed.extraction,
       },
       analysis: uploadResult.analysis,
     };
@@ -216,6 +245,27 @@ export default function Home() {
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = `${uploadResult.fileName.replace(/\.[^.]+$/, '')}-openprocurelint.json`;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  function exportHtmlReport() {
+    if (!uploadResult) return;
+    const { analysis, parsed, fileName } = uploadResult;
+    const findings = analysis.findings.map((finding) => `
+      <article>
+        <div class="meta"><span>${escapeHtml(finding.categoryLabel)} · ${escapeHtml(finding.contextLabel)}</span><strong>${finding.impact > 0 ? '+' : ''}${finding.impact}점</strong></div>
+        <h2>${escapeHtml(finding.title)}</h2>
+        <blockquote>${escapeHtml(finding.snippet)}</blockquote>
+        <p>${escapeHtml(finding.explanation)}</p>
+        ${finding.alternatives.length ? `<p class="alternatives"><b>검토할 대안:</b> ${finding.alternatives.map(escapeHtml).join(' · ')}</p>` : ''}
+      </article>`).join('');
+    const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(fileName)} - OpenProcureLint</title><style>body{max-width:920px;margin:0 auto;padding:48px 24px;font:15px/1.65 Arial,sans-serif;color:#17211d}header{padding-bottom:26px;border-bottom:2px solid #17211d}.score{font:700 56px Georgia;color:#087a4d}.meta{display:flex;justify-content:space-between;gap:16px;color:#66736d;font-size:12px}.meta strong{color:#9d3d2f}article{margin-top:18px;padding:22px;border:1px solid #dce3dd;border-radius:12px}h1{font-size:28px}h2{font-size:18px}blockquote{margin:12px 0;padding:13px;border-left:3px solid #087a4d;background:#f3f6f1}.alternatives{color:#087a4d}.notice{margin-top:24px;padding:14px;background:#fff8dd;font-size:12px}@media print{body{padding:0}article{break-inside:avoid}}</style></head><body><header><p>OpenProcureLint · Engine ${escapeHtml(analysis.engineVersion)}</p><h1>${escapeHtml(fileName)}</h1><div class="score">${analysis.score}/100</div><p><b>${escapeHtml(analysis.levelLabel)}</b> · 추출 신뢰도 ${parsed.extraction.extractionStrength}/100 · 근거 강도 ${analysis.evidenceStrength || '탐지 없음'}</p><p>${escapeHtml(analysis.summary)}</p></header>${findings || '<p>직접적인 위험 신호가 탐지되지 않았습니다.</p>'}<div class="notice">이 결과는 법률 판단이 아니라 검토 우선순위입니다. 업무 필요성, 기존 자산, 보안 인증과 전환 비용을 담당자가 함께 확인해야 합니다.</div></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${fileName.replace(/\.[^.]+$/, '')}-openprocurelint-report.html`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
@@ -230,7 +280,7 @@ export default function Home() {
         <nav aria-label="주요 메뉴">
           <a href="#samples">공개 문서 10건</a>
           <a href="#method">판정 기준</a>
-          <span className="open-source-nav"><FileCheck2 size={15} /> 오픈소스</span>
+          <a className="open-source-nav" href="#open-source"><FileCheck2 size={15} /> 오픈소스</a>
           <span className="version-badge">v{benchmark.engineVersion}</span>
         </nav>
       </header>
@@ -239,7 +289,7 @@ export default function Home() {
         <div className="eyebrow"><span /> PUBLIC PROCUREMENT AUDIT</div>
         <h1>조달 문서 속<br /><em>보이지 않는 종속성</em>을 찾습니다.</h1>
         <p className="hero-copy">
-          PDF, HWP, HWPX 원문을 브라우저에서 직접 읽고 특정 제품·독점 포맷·제조사 확약 요구를 근거 문장과 함께 표시합니다.
+          텍스트·스캔 PDF와 HWP·HWPX 원문을 브라우저에서 직접 읽고 특정 제품·전용 인터페이스·제조사 확약 요구를 근거 문장과 함께 표시합니다.
         </p>
 
         <label
@@ -272,6 +322,15 @@ export default function Home() {
               <span className="upload-sub">브라우저 안에서만 처리하고 있습니다</span>
               <span className="progress-track"><span style={{ width: `${progress}%` }} /></span>
               <span className="progress-number">{progress}%</span>
+              <button
+                type="button"
+                className="cancel-analysis"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  resetUpload();
+                }}
+              ><X size={13} /> 분석 취소</button>
             </>
           ) : (
             <>
@@ -293,9 +352,10 @@ export default function Home() {
         ) : null}
 
         <div className="trust-row" aria-label="지원 기능">
-          <span><Check size={14} /> 로컬 분석</span>
+          <span><Check size={14} /> 로컬 OCR</span>
           <span><Check size={14} /> 근거 문장 표시</span>
-          <span><Check size={14} /> 오픈소스 대안 제안</span>
+          <span><Check size={14} /> HWP 표·글상자</span>
+          <span><Check size={14} /> 원문 미전송</span>
         </div>
         <a className="scroll-hint" href="#samples">실제 결과 보기 <ArrowDown size={14} /></a>
       </section>
@@ -310,6 +370,7 @@ export default function Home() {
             </div>
             <div className="result-actions">
               <button type="button" className="secondary-button" onClick={resetUpload}><RefreshCcw size={15} /> 다른 문서</button>
+              <button type="button" className="secondary-button" onClick={exportHtmlReport}><FileText size={15} /> HTML 보고서</button>
               <button type="button" className="primary-button" onClick={exportResult}><Download size={15} /> JSON 저장</button>
             </div>
           </div>
@@ -320,15 +381,22 @@ export default function Home() {
               <ScoreDial analysis={uploadResult.analysis} />
               <h3>Vendor Lock-in Score</h3>
               <p>{uploadResult.analysis.summary}</p>
-              <div className="confidence"><SearchCheck size={15} /> 규칙 근거 신뢰도 {uploadResult.analysis.confidence}%</div>
+              <div className="confidence"><SearchCheck size={15} /> 근거 강도 {uploadResult.analysis.evidenceStrength || '탐지 없음'}{uploadResult.analysis.evidenceStrength ? '/100' : ''} · 정확도 아님</div>
             </article>
             <article className="breakdown-panel">
               <div className="panel-title">
                 <div><span>신호별 기여도</span><strong>{uploadResult.analysis.findingCount}건 탐지</strong></div>
                 <small>완화 신호 {uploadResult.analysis.mitigationCount}건 반영</small>
               </div>
-              <CategoryBars findings={uploadResult.analysis.findings} />
+              <CategoryBars analysis={uploadResult.analysis} />
             </article>
+          </div>
+
+          <div className="extraction-diagnostics" aria-label="문서 추출 진단">
+            <div><span>추출 방식</span><strong>{uploadResult.parsed.extraction.method === 'hybrid' ? '원문 + OCR' : uploadResult.parsed.extraction.method === 'ocr' ? 'OCR' : '원문 구조'}</strong></div>
+            <div><span>추출 신뢰도</span><strong>{uploadResult.parsed.extraction.extractionStrength}/100</strong></div>
+            <div><span>OCR</span><strong>{uploadResult.parsed.extraction.ocrPages ? `${uploadResult.parsed.extraction.ocrPages}쪽` : uploadResult.parsed.extraction.embeddedImagesAnalyzed ? `이미지 ${uploadResult.parsed.extraction.embeddedImagesAnalyzed}개` : '불필요'}</strong></div>
+            <div><span>구조 요소</span><strong>{uploadResult.parsed.extraction.structuredControls ? `${uploadResult.parsed.extraction.structuredControls}개` : '해당 없음'}</strong></div>
           </div>
 
           {uploadResult.parsed.warnings.length ? (
@@ -339,7 +407,7 @@ export default function Home() {
             <div><span className="section-kicker dark">EVIDENCE</span><h3>근거 문장과 대안</h3></div>
             <span>단순 키워드 수가 아니라 문맥별 1개 신호로 묶었습니다.</span>
           </div>
-          <Findings findings={uploadResult.analysis.findings} limit={showAllFindings ? undefined : 4} />
+          <Findings findings={uploadResult.analysis.findings} format={uploadResult.parsed.format} limit={showAllFindings ? undefined : 4} />
           {uploadResult.analysis.findings.length > 4 ? (
             <button type="button" className="show-more" onClick={() => setShowAllFindings((current) => !current)}>
               {showAllFindings ? '접기' : `나머지 ${uploadResult.analysis.findings.length - 4}건 보기`} <ChevronRight size={15} />
@@ -361,7 +429,7 @@ export default function Home() {
           <div><span>분석 문서</span><strong>10</strong><small>개 기관·사업</small></div>
           <div><span>전체 분량</span><strong>{totalPages}</strong><small>페이지</small></div>
           <div><span>평균 점수</span><strong>{averageScore}</strong><small>/ 100</small></div>
-          <div><span>높은 위험</span><strong>{highRiskCount}</strong><small>건 · 65점 이상</small></div>
+          <div><span>높은 위험</span><strong>{highRiskCount}</strong><small>건 · 60점 이상</small></div>
         </div>
 
         <div className="benchmark-layout">
@@ -392,7 +460,8 @@ export default function Home() {
               <ScoreDial analysis={selectedSample.analysis} compact />
             </div>
             <p className="sample-summary">{selectedSample.analysis.summary}</p>
-            <CategoryBars findings={selectedSample.analysis.findings} />
+            <p className="sample-hash">원문 SHA-256 · {selectedSample.sha256}</p>
+            <CategoryBars analysis={selectedSample.analysis} />
             <div className="sample-evidence">
               <span>가장 큰 신호</span>
               {selectedSample.analysis.findings.filter((finding) => finding.impact > 0).slice(0, 3).map((finding) => (
@@ -414,26 +483,43 @@ export default function Home() {
           <p>점수는 검토 우선순위를 정하는 리스크 신호입니다. 최종 판단에는 업무 필요성, 기존 자산, 보안 인증, 전환 비용을 함께 확인해야 합니다.</p>
         </div>
         <div className="method-cards">
-          <article><FileText size={22} /><span>01</span><h3>원문 추출</h3><p>PDF 텍스트 레이어, HWP 5.x 본문 스트림, HWPX XML에서 문단을 읽습니다.</p></article>
-          <article><SearchCheck size={22} /><span>02</span><h3>문맥 탐지</h3><p>제품명, 호환 강제, 제조사 확약, 라이선스 단위, 제출 포맷을 문맥별로 묶습니다.</p></article>
-          <article><Scale size={22} /><span>03</span><h3>완화 신호 반영</h3><p>동등제품 허용, 복수 플랫폼 지원, 개방형 표준 문구는 위험 점수에서 차감합니다.</p></article>
-          <article><ShieldCheck size={22} /><span>04</span><h3>근거 공개</h3><p>모든 점수는 원문 인용, 영향 설명, 검토 가능한 개방형 대안과 연결됩니다.</p></article>
+          <article><FileText size={22} /><span>01</span><h3>원문 + OCR 추출</h3><p>PDF 텍스트가 부족한 페이지만 한국어·영어 OCR하고, HWP/HWPX의 표·글상자 문단과 큰 첨부 이미지를 함께 읽습니다.</p></article>
+          <article><SearchCheck size={22} /><span>02</span><h3>문맥 구분</h3><p>제품 필수 조건과 유지보수 목록·예시·복수 지원 목록·동등제품 허용을 서로 다른 가중치로 분류합니다.</p></article>
+          <article><Scale size={22} /><span>03</span><h3>상한과 완화</h3><p>반복 제품명으로 점수가 포화되지 않도록 범주별 상한을 두고, 개방형 표준과 이관 계획은 차감합니다.</p></article>
+          <article><ShieldCheck size={22} /><span>04</span><h3>재현 가능한 근거</h3><p>공개 JSON 규칙 팩, 원문 인용, 문맥 분류, 점수 공식, 합성 정답셋을 함께 공개합니다.</p></article>
+        </div>
+        <div className="evaluation-panel">
+          <div className="evaluation-copy">
+            <span className="section-kicker dark">REPRODUCIBLE EVALUATION</span>
+            <h3>측정한 것과 측정하지 않은 것을 구분합니다.</h3>
+            <p>{evaluation.dataset.cases}개 {evaluation.dataset.nature}에서 규칙 회귀를 자동 검사했습니다. 실제 조달문서 일반화 정확도로 과장하지 않습니다.</p>
+          </div>
+          <div className="evaluation-metrics">
+            <div><span>Precision</span><strong>{evaluation.metrics.precision}%</strong></div>
+            <div><span>Recall</span><strong>{evaluation.metrics.recall}%</strong></div>
+            <div><span>F1</span><strong>{evaluation.metrics.f1}%</strong></div>
+            <div><span>점수 경계 통과</span><strong>{evaluation.metrics.scoreGuardPassRate}%</strong></div>
+          </div>
+          <p className="evaluation-caveat"><AlertCircle size={15} /> {evaluation.caveat}</p>
         </div>
         <div className="limitations">
           <AlertCircle size={18} />
-          <div><strong>현재의 오차 범위</strong><p>스캔 이미지 PDF는 OCR이 필요하고, HWP의 글상자·도형 텍스트는 일부 누락될 수 있습니다. 제품명이 단순 현황 목록인지 필수 요구인지도 담당자 검토가 필요합니다.</p></div>
+          <div><strong>남아 있는 경계 조건도 숨기지 않습니다.</strong><p>자동 OCR은 텍스트가 부족한 최대 40쪽까지 적용합니다. 암호화·배포용 HWP는 편집 가능한 사본이 필요하고, 복잡한 HWP 개체의 화면 읽기 순서는 다를 수 있습니다. 점수는 법률 판정이 아니라 검토 우선순위입니다.</p></div>
         </div>
       </section>
 
-      <section className="open-source-section">
+      <section className="open-source-section" id="open-source">
         <div className="open-source-icon"><FileCheck2 size={32} /></div>
-        <div><span>OPEN SOURCE FOR OPEN PROCUREMENT</span><h2>개방을 가로막는 구조를,<br />개방된 도구로 드러냅니다.</h2></div>
-        <a href="#top">내 문서 검사하기 <ArrowRight size={17} /></a>
+        <div><span>APACHE-2.0 · OPEN RULE PACK · LOCAL CLI</span><h2>코드·규칙·평가셋까지<br />검증하고 기여할 수 있습니다.</h2></div>
+        <div className="open-source-actions">
+          <a href="/openprocurelint-source-v0.2.0.zip" download>소스코드 받기 <Download size={16} /></a>
+          <a href="/rules-ko.json" download>규칙 팩 <ArrowRight size={16} /></a>
+        </div>
       </section>
 
       <footer>
         <a className="brand footer-brand" href="#top"><span className="brand-mark">O</span><span>OpenProcureLint</span></a>
-        <p>브라우저 로컬 분석 · 원문 미전송 · 휴리스틱 결과는 법률 판단이 아닙니다.</p>
+        <p>브라우저 로컬 분석 · 선택적 OCR · 공개 규칙 팩 · 결과는 법률 판단이 아닙니다.</p>
         <span>Engine v{benchmark.engineVersion}</span>
       </footer>
     </main>

@@ -1,45 +1,60 @@
 {
-  "name": "sites-project",
-  "version": "0.1.0",
+  "name": "openprocurelint",
+  "version": "0.2.0",
+  "description": "Explainable vendor lock-in linting for Korean public procurement documents",
   "private": true,
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "vinext dev",
+    "prebuild": "tsx scripts/prepare-public.ts",
     "build": "vinext build",
     "start": "vinext start",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:coverage": "vitest run --config vitest.config.ts --coverage",
+    "evaluate": "tsx scripts/evaluate.ts",
+    "prepare:public": "tsx scripts/prepare-public.ts",
+    "benchmark": "tsx scripts/run-benchmark.ts",
+    "cli": "tsx cli/openprocurelint.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "cfb": "1.2.2",
     "jszip": "3.10.1",
     "lucide-react": "0.468.0",
-    "next": "16.2.6",
+    "next": "16.3.2",
     "pako": "2.1.0",
     "pdfjs-dist": "5.4.149",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
-    "@cloudflare/workers-types": "4.20260515.1",
+    "@cloudflare/vite-plugin": "1.53.1",
+    "@cloudflare/workers-types": "5.20260823.1",
     "@openai/sites-vite-plugin": "^0.1.0 || ^0.2.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/pako": "2.0.4",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
+    "@vitejs/plugin-react": "6.1.0",
+    "@vitejs/plugin-rsc": "0.5.34",
+    "@vitest/coverage-v8": "4.1.11",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
-    "react-server-dom-webpack": "19.2.6",
+    "eslint-config-next": "16.3.2",
+    "react-server-dom-webpack": "19.2.8",
     "tailwindcss": "4.2.1",
+    "tsx": "4.23.12",
     "typescript": "5.9.3",
-    "vinext": "1.0.0-beta.3",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "vinext": "1.0.0-beta.8",
+    "vite": "8.2.2",
+    "vitest": "4.1.11",
+    "wrangler": "4.125.0"
   },
   "type": "module"
 }

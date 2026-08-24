@@ -37,3 +37,7 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# Finder conflict copies are not part of the application source
+**/* 2.tsx
+**/* 2.css

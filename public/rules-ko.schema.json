@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openprocurelint.example/schema/rules-ko.schema.json",
+  "title": "OpenProcureLint rule pack",
+  "type": "object",
+  "required": ["schemaVersion", "rulePackVersion", "locale", "description", "riskRules", "mitigationRules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "rulePackVersion": { "type": "string" },
+    "locale": { "type": "string" },
+    "description": { "type": "string", "minLength": 10 },
+    "riskRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "categoryLabel", "title", "pattern", "baseImpact", "explanation", "alternatives"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "category": { "enum": ["named-product", "supplier-gate", "ecosystem-coupling", "proprietary-format", "license-coupling"] },
+          "categoryLabel": { "type": "string" },
+          "title": { "type": "string" },
+          "pattern": { "type": "string", "minLength": 1 },
+          "baseImpact": { "type": "integer", "minimum": 1, "maximum": 40 },
+          "repeatBonus": { "type": "integer", "minimum": 0, "maximum": 10 },
+          "explanation": { "type": "string", "minLength": 10 },
+          "alternatives": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "mitigationRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "pattern", "impact", "explanation"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string" },
+          "pattern": { "type": "string", "minLength": 1 },
+          "impact": { "type": "integer", "minimum": -30, "maximum": -1 },
+          "explanation": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

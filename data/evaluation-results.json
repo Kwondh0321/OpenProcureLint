@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-08-24T05:51:43.713Z",
+  "engineVersion": "0.2.0",
+  "rulePackVersion": "2026.08",
+  "dataset": {
+    "name": "OpenProcureLint Korean Golden Cases",
+    "version": "1.0.0",
+    "license": "CC0-1.0",
+    "cases": 52,
+    "nature": "수동 작성 합성 문장 평가셋"
+  },
+  "metrics": {
+    "precision": 100,
+    "recall": 100,
+    "f1": 100,
+    "truePositives": 44,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "scoreGuardPassRate": 100
+  },
+  "failures": [],
+  "caveat": "합성 문장 평가 결과이며 실제 조달 문서 전체에 대한 일반화 성능을 뜻하지 않습니다. 실제 문서 정답셋을 지속적으로 확대해야 합니다."
+}

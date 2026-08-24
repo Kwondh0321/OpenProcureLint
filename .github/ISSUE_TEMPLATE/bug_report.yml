@@ -1,0 +1,29 @@
+name: 버그 신고
+description: 재현 가능한 분석 또는 UI 문제를 신고합니다.
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 문제 설명
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 절차
+      description: 민감한 원문 대신 최소 재현 문장을 사용해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 예상 결과
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 개인정보 확인
+      options:
+        - label: 실제 조달 비공개 문서나 개인정보를 첨부하지 않았습니다.
+          required: true
