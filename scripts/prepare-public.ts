@@ -32,6 +32,7 @@ const sourceDirectories = ['.github', 'app', 'cli', 'data', 'docs', 'lib', 'scri
 const excludedNames = new Set(['node_modules', 'dist', '.next', '.vinext', 'coverage']);
 const archiveName = 'openprocurelint-source-v0.2.0.zip';
 const zip = new JSZip();
+const deterministicArchiveDate = new Date('1980-01-01T00:00:00.000Z');
 
 function addDirectory(directory: string): void {
   for (const entry of readdirSync(directory)) {
@@ -40,13 +41,13 @@ function addDirectory(directory: string): void {
     const archivePath = relative(projectRoot, absolute).replaceAll('\\', '/');
     if (archivePath === `public/${archiveName}` || archivePath === 'public/rules-ko.json' || archivePath === 'public/rules-ko.schema.json' || archivePath === 'public/evaluation-results.json' || archivePath === 'public/golden-cases.json') continue;
     if (statSync(absolute).isDirectory()) addDirectory(absolute);
-    else zip.file(archivePath, readFileSync(absolute));
+    else zip.file(archivePath, readFileSync(absolute), { createFolders: false, date: deterministicArchiveDate });
   }
 }
 
 for (const file of rootFiles) {
   const absolute = resolve(projectRoot, file);
-  if (existsSync(absolute)) zip.file(file, readFileSync(absolute));
+  if (existsSync(absolute)) zip.file(file, readFileSync(absolute), { createFolders: false, date: deterministicArchiveDate });
 }
 for (const directory of sourceDirectories) addDirectory(resolve(projectRoot, directory));
 
