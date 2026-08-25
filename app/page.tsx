@@ -278,93 +278,100 @@ export default function Home() {
           <span>OpenProcureLint</span>
         </a>
         <nav aria-label="주요 메뉴">
-          <a href="#samples">공개 문서 10건</a>
+          <a href="#samples">개발 기준 문서</a>
           <a href="#method">판정 기준</a>
-          <a className="open-source-nav" href="#open-source"><FileCheck2 size={15} /> 오픈소스</a>
+          <a className="open-source-nav" href="#open-source"><FileCheck2 size={15} /> 공개 자료</a>
           <span className="version-badge">v{benchmark.engineVersion}</span>
         </nav>
       </header>
 
       <section className="hero" id="top">
-        <div className="eyebrow"><span /> PUBLIC PROCUREMENT AUDIT</div>
-        <h1>조달 문서 속<br /><em>보이지 않는 종속성</em>을 찾습니다.</h1>
-        <p className="hero-copy">
-          텍스트·스캔 PDF와 HWP·HWPX 원문을 브라우저에서 직접 읽고 특정 제품·전용 인터페이스·제조사 확약 요구를 근거 문장과 함께 표시합니다.
-        </p>
-
-        <label
-          className={`upload-card ${isDragging ? 'dragging' : ''} ${stage === 'reading' ? 'reading' : ''}`}
-          aria-label="조달 문서 업로드"
-          onDragEnter={(event) => { event.preventDefault(); setIsDragging(true); }}
-          onDragOver={(event) => event.preventDefault()}
-          onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
-          onDrop={(event) => {
-            event.preventDefault();
-            setIsDragging(false);
-            const file = event.dataTransfer.files[0];
-            if (file && stage !== 'reading') void handleFile(file);
-          }}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,.hwp,.hwpx,application/pdf,application/x-hwp,application/hwp+zip"
-            disabled={stage === 'reading'}
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              if (file) void handleFile(file);
-            }}
-          />
-          {stage === 'reading' ? (
-            <>
-              <span className="upload-icon loading"><LoaderCircle size={24} /></span>
-              <span className="upload-title">{progressMessage}</span>
-              <span className="upload-sub">브라우저 안에서만 처리하고 있습니다</span>
-              <span className="progress-track"><span style={{ width: `${progress}%` }} /></span>
-              <span className="progress-number">{progress}%</span>
-              <button
-                type="button"
-                className="cancel-analysis"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  resetUpload();
-                }}
-              ><X size={13} /> 분석 취소</button>
-            </>
-          ) : (
-            <>
-              <span className="upload-icon"><UploadCloud size={23} /></span>
-              <span className="upload-title">검사할 조달 문서를 놓으세요</span>
-              <span className="upload-sub">PDF · HWP 5.x · HWPX / 최대 30MB</span>
-              <span className="upload-button">파일 선택</span>
-              <span className="privacy"><LockKeyhole size={11} /> 원문은 서버로 전송하지 않습니다</span>
-            </>
-          )}
-        </label>
-
-        {stage === 'error' ? (
-          <div className="upload-error" role="alert">
-            <AlertCircle size={18} />
-            <span>{error}</span>
-            <button type="button" onClick={resetUpload}>다시 선택</button>
+        <div className="hero-layout">
+          <div className="hero-intro">
+            <div className="eyebrow"><span /> 공공 조달 요구사항 점검</div>
+            <h1>조달 문서의<br /><em>벤더 종속성</em>을 근거와 함께 확인합니다.</h1>
+            <p className="hero-copy">
+              PDF·HWP·HWPX 원문에서 특정 제품 지정, 제조사·총판 자격 요구, 전용 규격과 폐쇄형 포맷 조건을 찾아 검토할 문장과 대안을 보여줍니다.
+            </p>
+            <div className="development-note">
+              <strong>실제 공개 조달 문서를 기준으로 개발했습니다.</strong>
+              <span>2025–2026년 나라장터 첨부문서 10건 · 총 {totalPages}쪽 · 원문과 공고번호 공개</span>
+            </div>
+            <div className="trust-row" aria-label="지원 기능">
+              <span><Check size={14} /> 브라우저 로컬 분석</span>
+              <span><Check size={14} /> 스캔 PDF OCR</span>
+              <span><Check size={14} /> HWP 표·글상자</span>
+            </div>
           </div>
-        ) : null}
-
-        <div className="trust-row" aria-label="지원 기능">
-          <span><Check size={14} /> 로컬 OCR</span>
-          <span><Check size={14} /> 근거 문장 표시</span>
-          <span><Check size={14} /> HWP 표·글상자</span>
-          <span><Check size={14} /> 원문 미전송</span>
+          <div className="hero-tool">
+            <div className="tool-heading"><strong>문서 분석</strong><span><LockKeyhole size={13} /> 원문 미전송</span></div>
+            <label
+              className={`upload-card ${isDragging ? 'dragging' : ''} ${stage === 'reading' ? 'reading' : ''}`}
+              aria-label="조달 문서 업로드"
+              onDragEnter={(event) => { event.preventDefault(); setIsDragging(true); }}
+              onDragOver={(event) => event.preventDefault()}
+              onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setIsDragging(false);
+                const file = event.dataTransfer.files[0];
+                if (file && stage !== 'reading') void handleFile(file);
+              }}
+            >
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.hwp,.hwpx,application/pdf,application/x-hwp,application/hwp+zip"
+                disabled={stage === 'reading'}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) void handleFile(file);
+                }}
+              />
+              {stage === 'reading' ? (
+                <>
+                  <span className="upload-icon loading"><LoaderCircle size={24} /></span>
+                  <span className="upload-title">{progressMessage}</span>
+                  <span className="upload-sub">브라우저 안에서만 처리하고 있습니다</span>
+                  <span className="progress-track"><span style={{ width: `${progress}%` }} /></span>
+                  <span className="progress-number">{progress}%</span>
+                  <button
+                    type="button"
+                    className="cancel-analysis"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      resetUpload();
+                    }}
+                  ><X size={13} /> 분석 취소</button>
+                </>
+              ) : (
+                <>
+                  <span className="upload-icon"><UploadCloud size={23} /></span>
+                  <span className="upload-title">분석할 문서를 선택하세요</span>
+                  <span className="upload-sub">PDF · HWP 5.x · HWPX / 최대 30MB</span>
+                  <span className="upload-button">파일 선택</span>
+                  <span className="privacy">파일은 브라우저 메모리에서만 처리됩니다</span>
+                </>
+              )}
+            </label>
+            {stage === 'error' ? (
+              <div className="upload-error" role="alert">
+                <AlertCircle size={18} />
+                <span>{error}</span>
+                <button type="button" onClick={resetUpload}>다시 선택</button>
+              </div>
+            ) : null}
+          </div>
         </div>
-        <a className="scroll-hint" href="#samples">실제 결과 보기 <ArrowDown size={14} /></a>
+        <a className="scroll-hint" href="#samples">개발 기준 문서 보기 <ArrowDown size={14} /></a>
       </section>
 
       {uploadResult ? (
         <section className="result-section" ref={resultRef} aria-live="polite">
           <div className="section-heading result-heading">
             <div>
-              <span className="section-kicker dark">YOUR DOCUMENT</span>
+              <span className="section-kicker dark">분석 결과</span>
               <h2>업로드 문서 검사 결과</h2>
               <p>{uploadResult.fileName} · {uploadResult.parsed.format} · {formatBytes(uploadResult.fileSize)}{uploadResult.parsed.pages ? ` · ${uploadResult.parsed.pages}쪽` : ''}</p>
             </div>
@@ -379,7 +386,7 @@ export default function Home() {
             <article className="score-panel">
               <RiskBadge analysis={uploadResult.analysis} />
               <ScoreDial analysis={uploadResult.analysis} />
-              <h3>Vendor Lock-in Score</h3>
+              <h3>벤더 종속성 점수</h3>
               <p>{uploadResult.analysis.summary}</p>
               <div className="confidence"><SearchCheck size={15} /> 근거 강도 {uploadResult.analysis.evidenceStrength || '탐지 없음'}{uploadResult.analysis.evidenceStrength ? '/100' : ''} · 정확도 아님</div>
             </article>
@@ -404,7 +411,7 @@ export default function Home() {
           ) : null}
 
           <div className="findings-heading">
-            <div><span className="section-kicker dark">EVIDENCE</span><h3>근거 문장과 대안</h3></div>
+            <div><span className="section-kicker dark">판정 근거</span><h3>근거 문장과 대안</h3></div>
             <span>단순 키워드 수가 아니라 문맥별 1개 신호로 묶었습니다.</span>
           </div>
           <Findings findings={uploadResult.analysis.findings} format={uploadResult.parsed.format} limit={showAllFindings ? undefined : 4} />
@@ -419,17 +426,17 @@ export default function Home() {
       <section className="benchmark-section" id="samples">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">BENCHMARK · G2B</span>
-            <h2>공개 조달 문서 10건을<br />실제 엔진으로 검사했습니다.</h2>
+            <span className="section-kicker">개발 기준 문서</span>
+            <h2>실제 공개 조달 문서를<br />바탕으로 만들었습니다.</h2>
           </div>
-          <p>2025–2026년 나라장터 공개 첨부문서를 직접 내려받아 원문 전체를 분석했습니다. 문서를 고르면 근거와 대안을 볼 수 있습니다.</p>
+          <p>2025–2026년 나라장터 첨부문서 10건의 원문을 수집해 탐지 규칙을 개발하고 결과를 확인했습니다. 문서별 공고번호, 원문, 분석 근거를 함께 공개합니다.</p>
         </div>
 
         <div className="benchmark-stats">
-          <div><span>분석 문서</span><strong>10</strong><small>개 기관·사업</small></div>
-          <div><span>전체 분량</span><strong>{totalPages}</strong><small>페이지</small></div>
-          <div><span>평균 점수</span><strong>{averageScore}</strong><small>/ 100</small></div>
-          <div><span>높은 위험</span><strong>{highRiskCount}</strong><small>건 · 60점 이상</small></div>
+          <div><span>개발 기준 문서</span><strong>10</strong><small>개 기관·사업</small></div>
+          <div><span>검토한 분량</span><strong>{totalPages}</strong><small>페이지</small></div>
+          <div><span>문서 평균</span><strong>{averageScore}</strong><small>/ 100</small></div>
+          <div><span>우선 검토</span><strong>{highRiskCount}</strong><small>건 · 60점 이상</small></div>
         </div>
 
         <div className="benchmark-layout">
@@ -463,7 +470,7 @@ export default function Home() {
             <p className="sample-hash">원문 SHA-256 · {selectedSample.sha256}</p>
             <CategoryBars analysis={selectedSample.analysis} />
             <div className="sample-evidence">
-              <span>가장 큰 신호</span>
+              <span>주요 검토 항목</span>
               {selectedSample.analysis.findings.filter((finding) => finding.impact > 0).slice(0, 3).map((finding) => (
                 <div key={finding.id}><strong>+{finding.impact}</strong><p>{finding.title}</p></div>
               ))}
@@ -478,9 +485,9 @@ export default function Home() {
 
       <section className="method-section" id="method">
         <div className="method-intro">
-          <span className="section-kicker dark">HOW IT SCORES</span>
-          <h2>높다고 모두 위법은 아니고,<br />낮다고 모두 안전한 것도 아닙니다.</h2>
-          <p>점수는 검토 우선순위를 정하는 리스크 신호입니다. 최종 판단에는 업무 필요성, 기존 자산, 보안 인증, 전환 비용을 함께 확인해야 합니다.</p>
+          <span className="section-kicker dark">판정 기준</span>
+          <h2>판정 결과를 사람이<br />검토할 수 있게 설계했습니다.</h2>
+          <p>점수는 위법 여부가 아니라 검토 순서를 정하기 위한 지표입니다. 업무 필요성, 기존 자산, 보안 인증과 전환 비용은 담당자가 근거 문장과 함께 판단합니다.</p>
         </div>
         <div className="method-cards">
           <article><FileText size={22} /><span>01</span><h3>원문 + OCR 추출</h3><p>PDF 텍스트가 부족한 페이지만 한국어·영어 OCR하고, HWP/HWPX의 표·글상자 문단과 큰 첨부 이미지를 함께 읽습니다.</p></article>
@@ -490,14 +497,14 @@ export default function Home() {
         </div>
         <div className="evaluation-panel">
           <div className="evaluation-copy">
-            <span className="section-kicker dark">REPRODUCIBLE EVALUATION</span>
-            <h3>측정한 것과 측정하지 않은 것을 구분합니다.</h3>
+            <span className="section-kicker dark">회귀 검증 결과</span>
+            <h3>규칙 변경 전후의 결과를 지속적으로 확인합니다.</h3>
             <p>{evaluation.dataset.cases}개 {evaluation.dataset.nature}에서 규칙 회귀를 자동 검사했습니다. 실제 조달문서 일반화 정확도로 과장하지 않습니다.</p>
           </div>
           <div className="evaluation-metrics">
-            <div><span>Precision</span><strong>{evaluation.metrics.precision}%</strong></div>
-            <div><span>Recall</span><strong>{evaluation.metrics.recall}%</strong></div>
-            <div><span>F1</span><strong>{evaluation.metrics.f1}%</strong></div>
+            <div><span>탐지 정밀도</span><strong>{evaluation.metrics.precision}%</strong></div>
+            <div><span>탐지 재현율</span><strong>{evaluation.metrics.recall}%</strong></div>
+            <div><span>F1 지표</span><strong>{evaluation.metrics.f1}%</strong></div>
             <div><span>점수 경계 통과</span><strong>{evaluation.metrics.scoreGuardPassRate}%</strong></div>
           </div>
           <p className="evaluation-caveat"><AlertCircle size={15} /> {evaluation.caveat}</p>
@@ -510,7 +517,7 @@ export default function Home() {
 
       <section className="open-source-section" id="open-source">
         <div className="open-source-icon"><FileCheck2 size={32} /></div>
-        <div><span>APACHE-2.0 · OPEN RULE PACK · LOCAL CLI</span><h2>코드·규칙·평가셋까지<br />검증하고 기여할 수 있습니다.</h2></div>
+        <div><span>Apache-2.0 · 규칙 팩 · 평가 자료</span><h2>판정 규칙과 평가 기준을<br />함께 공개합니다.</h2></div>
         <div className="open-source-actions">
           <a href="/openprocurelint-source-v0.2.0.zip" download>소스코드 받기 <Download size={16} /></a>
           <a href="/rules-ko.json" download>규칙 팩 <ArrowRight size={16} /></a>
@@ -519,7 +526,7 @@ export default function Home() {
 
       <footer>
         <a className="brand footer-brand" href="#top"><span className="brand-mark">O</span><span>OpenProcureLint</span></a>
-        <p>브라우저 로컬 분석 · 선택적 OCR · 공개 규칙 팩 · 결과는 법률 판단이 아닙니다.</p>
+        <p>공공 조달 문서의 벤더 종속성을 근거 문장과 함께 점검합니다. 결과는 법률 판단이 아닙니다.</p>
         <span>Engine v{benchmark.engineVersion}</span>
       </footer>
     </main>

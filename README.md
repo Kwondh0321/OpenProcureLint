@@ -8,7 +8,7 @@
 - 제품명만 세지 않고 필수 요구, 유지보수 목록, 예시, 복수 플랫폼, 동등제품 허용 문맥을 구분합니다.
 - 점수의 모든 근거, 문맥 분류, 완화 조건과 대체 요구사항 후보를 공개합니다.
 
-라이브 데모: <https://openprocurelint.ssun7559.chatgpt.site>
+웹 서비스: <https://openprocurelint.ssun7559.chatgpt.site>
 
 ## 빠른 시작
 
