@@ -12,7 +12,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['lib/analyzer.ts', 'lib/parsers.ts'],
+      include: ['lib/analyzer.ts', 'lib/parsers.ts', 'lib/corpus.ts', 'lib/corpus-evaluation.ts'],
       reporter: ['text', 'json-summary'],
       thresholds: {
         statements: 60,

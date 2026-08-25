@@ -19,6 +19,13 @@
     "evaluate": "tsx scripts/evaluate.ts",
     "prepare:public": "tsx scripts/prepare-public.ts",
     "benchmark": "tsx scripts/run-benchmark.ts",
+    "corpus:seed": "tsx scripts/corpus/import-benchmark.ts",
+    "corpus:collect": "tsx scripts/corpus/collect-g2b.ts",
+    "corpus:analyze": "tsx scripts/corpus/analyze-corpus.ts",
+    "corpus:profile": "tsx scripts/corpus/profile-corpus.ts",
+    "corpus:sample": "tsx scripts/corpus/create-review-sample.ts",
+    "corpus:evaluate-labeled": "tsx scripts/corpus/evaluate-labeled.ts",
+    "corpus:verify-seed": "pnpm corpus:seed && pnpm corpus:analyze && pnpm corpus:profile --target 10",
     "cli": "tsx cli/openprocurelint.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },

@@ -43,6 +43,20 @@ pnpm build
 
 `pnpm evaluate`는 CC0로 공개된 합성 한국어 문장 정답셋에서 규칙 탐지와 점수 경계를 재현합니다. 이 결과는 실제 조달문서 전체에 대한 일반화 정확도가 아닙니다. 실제 문서 벤치마크는 출처 URL과 공고번호를 공개하되, 원문의 재배포 권리는 각 제공기관에 있습니다.
 
+## 대규모 실문서 코퍼스
+
+공식 나라장터 API에서 용역·물품·공사·외자·기타 공고의 PDF/HWP/HWPX 첨부문서를 지속 수집하고, 공고 차수와 SHA-256 중복을 제거한 뒤 동일 엔진으로 일괄 분석할 수 있습니다.
+
+```bash
+export DATA_GO_KR_SERVICE_KEY='공공데이터포털-일반-인증키'
+pnpm corpus:collect --target 5000
+pnpm corpus:analyze
+pnpm corpus:profile --target 5000
+pnpm corpus:sample --size 400
+```
+
+대규모 무라벨 코퍼스는 표현 범위 확장에 사용하고, 실제 Precision/Recall은 development와 봉인 test로 분리한 블라인드 독립 검수 표본에서만 계산합니다. 재개 가능한 수집과 품질 게이트는 [대규모 코퍼스 문서](docs/CORPUS.md), 판정 기준은 [실문서 라벨링 가이드](docs/LABELING_GUIDE.md)에 있습니다.
+
 ## 점수의 의미
 
 Vendor Lock-in Score는 위법 확률이 아니라 검토 우선순위입니다. 범주별 상한을 둔 위험 신호 점수에서 동등제품, 개방형 표준, 데이터 이관 등 완화 신호를 차감합니다. 자세한 공식은 [점수 설명](docs/SCORING.md)에 있습니다.

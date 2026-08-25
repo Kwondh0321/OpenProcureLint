@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0",
+  "targetDocuments": 5000,
+  "dateRange": {
+    "start": "2023-01-01",
+    "end": "today"
+  },
+  "operations": [
+    {
+      "category": "service",
+      "endpoint": "getBidPblancListInfoServc",
+      "label": "용역"
+    },
+    {
+      "category": "goods",
+      "endpoint": "getBidPblancListInfoThng",
+      "label": "물품"
+    },
+    {
+      "category": "construction",
+      "endpoint": "getBidPblancListInfoCnstwk",
+      "label": "공사"
+    },
+    {
+      "category": "foreign",
+      "endpoint": "getBidPblancListInfoFrgcpt",
+      "label": "외자"
+    },
+    {
+      "category": "other",
+      "endpoint": "getBidPblancListInfoEtc",
+      "label": "기타"
+    }
+  ],
+  "titleKeywords": [
+    "소프트웨어",
+    "SW",
+    "정보시스템",
+    "전산",
+    "클라우드",
+    "가상화",
+    "라이선스",
+    "솔루션",
+    "플랫폼",
+    "데이터베이스",
+    "DB",
+    "보안",
+    "네트워크",
+    "서버",
+    "스토리지",
+    "백업",
+    "그룹웨어",
+    "ERP",
+    "인공지능",
+    "AI",
+    "빅데이터",
+    "홈페이지",
+    "유지보수",
+    "통합운영",
+    "정보화",
+    "시스템 구축",
+    "디지털"
+  ],
+  "allowedFormats": ["pdf", "hwp", "hwpx"],
+  "pageSize": 999,
+  "windowDays": 31,
+  "requestDelayMs": 350,
+  "maxApiCallsPerRun": 900,
+  "downloadConcurrency": 4,
+  "maxFileBytes": 31457280,
+  "maxAttachmentsPerBid": 2,
+  "maxDocumentsPerAgency": 100,
+  "riskEnrichedRatio": 0.75,
+  "reviewSampleSize": 400
+}
