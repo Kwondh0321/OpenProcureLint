@@ -82,7 +82,7 @@ Vendor Lock-in Score는 위법 확률이 아니라 검토 우선순위입니다.
 
 제품·표현·완화 조건은 [`data/rules-ko.json`](data/rules-ko.json)에 코드와 분리되어 있습니다. 새 규칙에는 양성·음성 문장 테스트를 함께 제출해 주세요. [CONTRIBUTING.md](CONTRIBUTING.md)에 절차를 설명합니다.
 
-대회 발표 자료는 [제출 개요](docs/CONTEST_SUBMISSION.md), [코드 구조 해설](docs/ARCHITECTURE_WALKTHROUGH.md), [6분 발표 대본](docs/DEMO_SCRIPT_6MIN.md), [3분 데모 시나리오](docs/DEMO_SCRIPT_3MIN.md), [예상 질의응답](docs/JUDGE_QA.md)에 정리했습니다.
+대회 발표 자료는 [제출 개요](docs/CONTEST_SUBMISSION.md), [코드 구조 해설](docs/ARCHITECTURE_WALKTHROUGH.md), [3분 데모 시나리오](docs/DEMO_SCRIPT_3MIN.md), [예상 질의응답](docs/JUDGE_QA.md)에 정리했습니다.
 
 ## 라이선스
 
