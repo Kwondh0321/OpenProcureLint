@@ -48,7 +48,7 @@
     "@cloudflare/workers-types": "5.20260823.1",
     "@napi-rs/canvas": "0.1.100",
     "@openai/sites-vite-plugin": "^0.1.0 || ^0.2.0",
-    "@tailwindcss/postcss": "4.2.1",
+    "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.19.19",
     "@types/pako": "2.0.4",
     "@types/react": "19.2.14",
