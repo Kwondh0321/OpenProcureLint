@@ -8,6 +8,7 @@ const publicRoot = resolve(projectRoot, 'public');
 cpSync(resolve(projectRoot, 'data/rules-ko.json'), resolve(publicRoot, 'rules-ko.json'));
 cpSync(resolve(projectRoot, 'data/rules-ko.schema.json'), resolve(publicRoot, 'rules-ko.schema.json'));
 cpSync(resolve(projectRoot, 'data/evaluation-results.json'), resolve(publicRoot, 'evaluation-results.json'));
+cpSync(resolve(projectRoot, 'data/corpus-summary.json'), resolve(publicRoot, 'corpus-summary.json'));
 cpSync(resolve(projectRoot, 'tests/fixtures/golden-cases.json'), resolve(publicRoot, 'golden-cases.json'));
 
 const rootFiles = [
@@ -39,7 +40,7 @@ function addDirectory(directory: string): void {
     if (excludedNames.has(entry) || entry.endsWith(' 2.tsx') || entry.endsWith(' 2.css')) continue;
     const absolute = resolve(directory, entry);
     const archivePath = relative(projectRoot, absolute).replaceAll('\\', '/');
-    if (archivePath === `public/${archiveName}` || archivePath === 'public/rules-ko.json' || archivePath === 'public/rules-ko.schema.json' || archivePath === 'public/evaluation-results.json' || archivePath === 'public/golden-cases.json') continue;
+    if (archivePath === `public/${archiveName}` || archivePath === 'public/rules-ko.json' || archivePath === 'public/rules-ko.schema.json' || archivePath === 'public/evaluation-results.json' || archivePath === 'public/corpus-summary.json' || archivePath === 'public/golden-cases.json') continue;
     if (statSync(absolute).isDirectory()) addDirectory(absolute);
     else zip.file(archivePath, readFileSync(absolute), { createFolders: false, date: deterministicArchiveDate });
   }

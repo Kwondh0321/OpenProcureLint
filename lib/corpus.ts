@@ -142,6 +142,7 @@ export function normalizeApiItems(value: unknown): ApiRow[] {
   const root = value as Record<string, unknown>;
   const response = root.response && typeof root.response === 'object' ? root.response as Record<string, unknown> : root;
   const body = response.body && typeof response.body === 'object' ? response.body as Record<string, unknown> : {};
+  if (Array.isArray(body.items)) return body.items.filter((entry): entry is ApiRow => Boolean(entry) && typeof entry === 'object');
   const items = body.items && typeof body.items === 'object' ? body.items as Record<string, unknown> : {};
   const item = items.item;
   if (Array.isArray(item)) return item.filter((entry): entry is ApiRow => Boolean(entry) && typeof entry === 'object');
@@ -187,9 +188,23 @@ export function detectDocumentFormat(bytes: Uint8Array, fileName: string): Corpu
   return null;
 }
 
-export function safeFileName(value: string): string {
+export function safeFileName(value: string, maxUtf8Bytes = 120): string {
   const normalized = value.normalize('NFKC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim();
-  return (normalized || 'document').slice(0, 180);
+  const source = normalized || 'document';
+  let output = '';
+  for (const character of source) {
+    const candidate = output + character;
+    const filesystemRepresentation = process.platform === 'darwin' ? candidate.normalize('NFD') : candidate;
+    if (Buffer.byteLength(filesystemRepresentation, 'utf8') > maxUtf8Bytes) break;
+    output += character;
+  }
+  return output || 'document';
+}
+
+export function corpusFileName(candidate: Pick<CorpusCandidate, 'bidKey' | 'candidateId' | 'attachmentName'>, format: CorpusFormat): string {
+  const leafName = candidate.attachmentName.split(/[\\/]/).at(-1) ?? candidate.attachmentName;
+  const nameWithoutExtension = leafName.replace(/\.(?:pdf|hwp|hwpx)$/i, '');
+  return `${safeFileName(candidate.bidKey, 48)}_${candidate.candidateId.slice(0, 8)}_${safeFileName(nameWithoutExtension, 96)}.${format.toLowerCase()}`;
 }
 
 export function extractCandidatesFromApiRow(row: ApiRow, category: CorpusCategory, keywords: string[]): CorpusCandidate[] {
@@ -301,7 +316,9 @@ export function selectCorpusCandidates(
   if (selected.length < options.target) {
     roundRobinSelect(candidates, options.target, { ...options, maxPerAgency: Number.POSITIVE_INFINITY }, selected, selectedIds, agencyCounts, bidCounts);
   }
-  return selected.slice(0, options.target);
+  return selected
+    .sort((a, b) => stableHash(`selection-order|${a.candidateId}`).localeCompare(stableHash(`selection-order|${b.candidateId}`)))
+    .slice(0, options.target);
 }
 
 function countBy<T>(items: T[], key: (item: T) => string): Record<string, number> {

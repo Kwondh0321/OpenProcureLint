@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import benchmarkData from '@/data/benchmark-results.json';
+import corpusSummaryData from '@/data/corpus-summary.json';
 import evaluationData from '@/data/evaluation-results.json';
 import { analyzeText, type AnalysisResult, type Finding, type RiskLevel } from '@/lib/analyzer';
 import { extractDocument, type ParsedDocument } from '@/lib/parsers';
@@ -60,6 +61,19 @@ const evaluation = evaluationData as {
   caveat: string;
 };
 
+const corpusSummary = corpusSummaryData as {
+  candidateInventory: { attachments: number };
+  corpus: {
+    documents: number;
+    analysisSucceeded: number;
+    analysisFailed: number;
+    needsOcr: number;
+    analysisSuccessRate: number;
+    fileIntegrityErrors: number;
+  };
+  review: { blindSample: number; development: number; test: number; status: string };
+};
+
 const levelClass: Record<RiskLevel, string> = {
   critical: 'critical',
   high: 'high',
@@ -78,6 +92,10 @@ const categoryDescriptions: Record<string, string> = {
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))}KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
+
+function formatCount(value: number): string {
+  return new Intl.NumberFormat('ko-KR').format(value);
 }
 
 function escapeHtml(value: string | number): string {
@@ -168,9 +186,8 @@ export default function Home() {
   const [showAllFindings, setShowAllFindings] = useState(false);
 
   const selectedSample = benchmark.documents.find((document) => document.id === selectedSampleId) ?? benchmark.documents[0];
-  const averageScore = Math.round(benchmark.documents.reduce((total, document) => total + document.analysis.score, 0) / benchmark.documents.length);
-  const highRiskCount = benchmark.documents.filter((document) => document.analysis.score >= 60).length;
   const totalPages = benchmark.documents.reduce((total, document) => total + document.pages, 0);
+  const analysisSuccessPercent = (corpusSummary.corpus.analysisSuccessRate * 100).toFixed(1);
 
   async function handleFile(file: File) {
     abortRef.current?.abort();
@@ -278,7 +295,7 @@ export default function Home() {
           <span>OpenProcureLint</span>
         </a>
         <nav aria-label="주요 메뉴">
-          <a href="#samples">개발 기준 문서</a>
+          <a href="#samples">개발 코퍼스</a>
           <a href="#method">판정 기준</a>
           <a className="open-source-nav" href="#open-source"><FileCheck2 size={15} /> 공개 자료</a>
           <span className="version-badge">v{benchmark.engineVersion}</span>
@@ -295,7 +312,7 @@ export default function Home() {
             </p>
             <div className="development-note">
               <strong>실제 공개 조달 문서를 기준으로 개발했습니다.</strong>
-              <span>2025–2026년 나라장터 첨부문서 10건 · 총 {totalPages}쪽 · 원문과 공고번호 공개</span>
+              <span>2023–2026년 첨부 후보 {formatCount(corpusSummary.candidateInventory.attachments)}건 탐색 · 고유 원문 {formatCount(corpusSummary.corpus.documents)}건 수집·검증</span>
             </div>
             <div className="trust-row" aria-label="지원 기능">
               <span><Check size={14} /> 브라우저 로컬 분석</span>
@@ -364,7 +381,7 @@ export default function Home() {
             ) : null}
           </div>
         </div>
-        <a className="scroll-hint" href="#samples">개발 기준 문서 보기 <ArrowDown size={14} /></a>
+        <a className="scroll-hint" href="#samples">개발 코퍼스 보기 <ArrowDown size={14} /></a>
       </section>
 
       {uploadResult ? (
@@ -426,18 +443,20 @@ export default function Home() {
       <section className="benchmark-section" id="samples">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">개발 기준 문서</span>
-            <h2>실제 공개 조달 문서를<br />바탕으로 만들었습니다.</h2>
+            <span className="section-kicker">개발 코퍼스</span>
+            <h2>대규모 실제 조달 문서를<br />바탕으로 만들었습니다.</h2>
           </div>
-          <p>2025–2026년 나라장터 첨부문서 10건의 원문을 수집해 탐지 규칙을 개발하고 결과를 확인했습니다. 문서별 공고번호, 원문, 분석 근거를 함께 공개합니다.</p>
+          <p>2023–2026년 나라장터 첨부 후보 {formatCount(corpusSummary.candidateInventory.attachments)}건을 탐색하고, 연도·업무·기관·형식을 나눠 {formatCount(corpusSummary.corpus.documents)}건의 원문 코퍼스를 구축했습니다. 아래에는 공고번호와 원문을 즉시 확인할 수 있는 대표 사례 10건·총 {formatCount(totalPages)}쪽을 공개합니다.</p>
         </div>
 
         <div className="benchmark-stats">
-          <div><span>개발 기준 문서</span><strong>10</strong><small>개 기관·사업</small></div>
-          <div><span>검토한 분량</span><strong>{totalPages}</strong><small>페이지</small></div>
-          <div><span>문서 평균</span><strong>{averageScore}</strong><small>/ 100</small></div>
-          <div><span>우선 검토</span><strong>{highRiskCount}</strong><small>건 · 60점 이상</small></div>
+          <div><span>후보 인벤토리</span><strong>{formatCount(corpusSummary.candidateInventory.attachments)}</strong><small>나라장터 첨부파일</small></div>
+          <div><span>고유 원문 코퍼스</span><strong>{formatCount(corpusSummary.corpus.documents)}</strong><small>중복·무결성 검사 완료</small></div>
+          <div><span>자동 분석 완료</span><strong>{formatCount(corpusSummary.corpus.analysisSucceeded)}</strong><small>{analysisSuccessPercent}% · 처리 성공률</small></div>
+          <div><span>블라인드 검수 표본</span><strong>{formatCount(corpusSummary.review.blindSample)}</strong><small>{corpusSummary.review.development} 개발 · {corpusSummary.review.test} 테스트</small></div>
         </div>
+
+        <p className="corpus-quality-note"><ShieldCheck size={15} /> 파일 해시·형식·메타데이터 품질 검사 전 항목 통과 · 텍스트 계층이 없는 PDF {corpusSummary.corpus.analysisFailed}건은 OCR 재처리 대상으로 분리</p>
 
         <div className="benchmark-layout">
           <div className="document-list" role="list" aria-label="분석한 공개 조달 문서">
@@ -493,13 +512,13 @@ export default function Home() {
           <article><FileText size={22} /><span>01</span><h3>원문 + OCR 추출</h3><p>PDF 텍스트가 부족한 페이지만 한국어·영어 OCR하고, HWP/HWPX의 표·글상자 문단과 큰 첨부 이미지를 함께 읽습니다.</p></article>
           <article><SearchCheck size={22} /><span>02</span><h3>문맥 구분</h3><p>제품 필수 조건과 유지보수 목록·예시·복수 지원 목록·동등제품 허용을 서로 다른 가중치로 분류합니다.</p></article>
           <article><Scale size={22} /><span>03</span><h3>상한과 완화</h3><p>반복 제품명으로 점수가 포화되지 않도록 범주별 상한을 두고, 개방형 표준과 이관 계획은 차감합니다.</p></article>
-          <article><ShieldCheck size={22} /><span>04</span><h3>재현 가능한 근거</h3><p>공개 JSON 규칙 팩, 원문 인용, 문맥 분류, 점수 공식, 합성 정답셋을 함께 공개합니다.</p></article>
+          <article><ShieldCheck size={22} /><span>04</span><h3>재현 가능한 근거</h3><p>공개 JSON 규칙 팩, 원문 인용, 점수 공식, 합성 회귀셋과 실문서 블라인드 검수표를 함께 관리합니다.</p></article>
         </div>
         <div className="evaluation-panel">
           <div className="evaluation-copy">
             <span className="section-kicker dark">회귀 검증 결과</span>
             <h3>규칙 변경 전후의 결과를 지속적으로 확인합니다.</h3>
-            <p>{evaluation.dataset.cases}개 {evaluation.dataset.nature}에서 규칙 회귀를 자동 검사했습니다. 실제 조달문서 일반화 정확도로 과장하지 않습니다.</p>
+            <p>{evaluation.dataset.cases}개 {evaluation.dataset.nature}에서 규칙 회귀를 자동 검사했습니다. 별도로 실제 문서 400건의 블라인드 검수표를 준비했으며, 인간 라벨 합의 전에는 일반화 정확도로 주장하지 않습니다.</p>
           </div>
           <div className="evaluation-metrics">
             <div><span>탐지 정밀도</span><strong>{evaluation.metrics.precision}%</strong></div>
@@ -511,7 +530,7 @@ export default function Home() {
         </div>
         <div className="limitations">
           <AlertCircle size={18} />
-          <div><strong>남아 있는 경계 조건도 숨기지 않습니다.</strong><p>자동 OCR은 텍스트가 부족한 최대 40쪽까지 적용합니다. 암호화·배포용 HWP는 편집 가능한 사본이 필요하고, 복잡한 HWP 개체의 화면 읽기 순서는 다를 수 있습니다. 점수는 법률 판정이 아니라 검토 우선순위입니다.</p></div>
+          <div><strong>남아 있는 경계 조건도 숨기지 않습니다.</strong><p>사용자 업로드에서는 텍스트가 부족한 PDF 최대 40쪽에 자동 OCR을 적용합니다. 암호화·배포용 HWP는 편집 가능한 사본이 필요하고, 복잡한 HWP 개체의 화면 읽기 순서는 다를 수 있습니다. 점수는 법률 판정이 아니라 검토 우선순위입니다.</p></div>
         </div>
       </section>
 
@@ -521,6 +540,7 @@ export default function Home() {
         <div className="open-source-actions">
           <a href="/openprocurelint-source-v0.2.0.zip" download>소스코드 받기 <Download size={16} /></a>
           <a href="/rules-ko.json" download>규칙 팩 <ArrowRight size={16} /></a>
+          <a href="/corpus-summary.json" download>코퍼스 품질 요약 <ArrowRight size={16} /></a>
         </div>
       </section>
 

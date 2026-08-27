@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-08-27T03:17:48.500Z",
+  "source": {
+    "name": "나라장터 입찰공고정보서비스",
+    "url": "https://www.data.go.kr/data/15129394/openapi.do",
+    "period": "2023-01-01/2026-08-27"
+  },
+  "candidateInventory": {
+    "attachments": 67096,
+    "riskEnriched": 6812,
+    "generalControl": 60284
+  },
+  "corpus": {
+    "documents": 1334,
+    "uniqueDocuments": 1334,
+    "uniqueBids": 1170,
+    "analysisSucceeded": 1296,
+    "analysisFailed": 38,
+    "needsOcr": 50,
+    "analysisSuccessRate": 0.9715,
+    "fileIntegrityErrors": 0,
+    "metadataCompleteness": 1,
+    "riskEnriched": 1000,
+    "generalControl": 334,
+    "formats": {
+      "HWP": 1062,
+      "HWPX": 75,
+      "PDF": 197
+    },
+    "years": {
+      "2023": 105,
+      "2024": 404,
+      "2025": 412,
+      "2026": 413
+    }
+  },
+  "review": {
+    "blindSample": 400,
+    "development": 200,
+    "test": 200,
+    "status": "awaiting-human-labels"
+  },
+  "qualityStatus": "pass"
+}

@@ -47,7 +47,9 @@ async function main(): Promise<void> {
   const records = await readJsonLines<CorpusRecord>(manifestPath);
   if (!records.length) throw new Error('분석할 코퍼스가 없습니다. 먼저 corpus:seed 또는 corpus:collect를 실행해 주세요.');
   const previous = hasArgument('refresh') ? [] : await readJsonLines<CorpusAnalysisRecord>(outputPath);
-  const byId = new Map(previous.map((analysis) => [analysis.documentId, analysis]));
+  const byId = new Map(previous
+    .filter((analysis) => !hasArgument('retry-failed') || analysis.status === 'analyzed')
+    .map((analysis) => [analysis.documentId, analysis]));
   const pending = records.filter((record) => !byId.has(record.documentId));
   const concurrency = Math.max(1, Math.min(8, asPositiveInteger(argumentValue('concurrency'), 2)));
   console.log(`일괄 분석 시작: 전체 ${records.length}건 · 완료 ${byId.size}건 · 대기 ${pending.length}건 · 동시 ${concurrency}건`);

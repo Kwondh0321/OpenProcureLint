@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { mkdir, readdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
 import {
   apiResult,
+  corpusFileName,
   detectDocumentFormat,
   extractCandidatesFromApiRow,
   normalizeApiItems,
-  safeFileName,
   selectCorpusCandidates,
   stableHash,
   type CorpusCandidate,
@@ -18,6 +18,7 @@ import {
   asPositiveInteger,
   corpusRootFromArgs,
   hasArgument,
+  loadLocalEnvironment,
   projectRoot,
   readJson,
   readJsonLines,
@@ -32,6 +33,7 @@ interface CollectionState {
   schemaVersion: '1.0';
   updatedAt: string;
   completedWindows: string[];
+  nextPageByWindow?: Record<string, number>;
   lastRunApiCalls: number;
   totalApiCallsObserved: number;
 }
@@ -125,6 +127,7 @@ async function discoverCandidates(
   const completed = new Set(state.completedWindows);
   const knownIds = new Set(candidates.map((candidate) => candidate.candidateId));
   const windows = dateWindows(config.dateRange.start, config.dateRange.end, config.windowDays);
+  const maxPagesPerWindow = asPositiveInteger(argumentValue('pages-per-window'), Number.MAX_SAFE_INTEGER);
   let apiCalls = 0;
   let stoppedByLimit = false;
 
@@ -132,9 +135,10 @@ async function discoverCandidates(
     for (const window of windows) {
       const windowKey = `${operation.category}:${compactTimestamp(window.start)}:${compactTimestamp(window.end, true)}`;
       if (completed.has(windowKey)) continue;
-      let page = 1;
+      let page: number = state.nextPageByWindow?.[windowKey] ?? 1;
       let totalPages = 1;
-      while (page <= totalPages) {
+      let pagesProcessed = 0;
+      while (page <= totalPages && pagesProcessed < maxPagesPerWindow) {
         if (apiCalls >= config.maxApiCallsPerRun) {
           stoppedByLimit = true;
           break;
@@ -148,6 +152,7 @@ async function discoverCandidates(
           type: 'json',
         }, config.requestDelayMs);
         apiCalls += 1;
+        pagesProcessed += 1;
         const result = apiResult(payload);
         totalPages = Math.max(1, Math.ceil(result.totalCount / (result.numOfRows || config.pageSize)));
         for (const row of normalizeApiItems(payload)) {
@@ -158,18 +163,29 @@ async function discoverCandidates(
             knownIds.add(candidate.candidateId);
           }
         }
-        if (apiCalls % 10 === 0) console.log(`API ${apiCalls}회 · 후보 ${candidates.length.toLocaleString('ko-KR')}건 · ${operation.label} ${windowKey.split(':')[1]} page ${page}/${totalPages}`);
         page += 1;
+        state = {
+          ...state,
+          updatedAt: new Date().toISOString(),
+          nextPageByWindow: { ...state.nextPageByWindow, [windowKey]: page },
+          lastRunApiCalls: apiCalls,
+          totalApiCallsObserved: state.totalApiCallsObserved + 1,
+        };
+        await writeJsonLinesAtomic(candidatesPath, candidates);
+        await writeJsonAtomic(statePath, state);
+        if (apiCalls % 10 === 0) console.log(`API ${apiCalls}회 · 후보 ${candidates.length.toLocaleString('ko-KR')}건 · ${operation.label} ${windowKey.split(':')[1]} page ${page - 1}/${totalPages}`);
       }
       if (stoppedByLimit) break;
+      if (page <= totalPages) continue;
       completed.add(windowKey);
-      await writeJsonLinesAtomic(candidatesPath, candidates);
+      const nextPageByWindow: Record<string, number> = { ...state.nextPageByWindow };
+      delete nextPageByWindow[windowKey];
       state = {
         ...state,
         updatedAt: new Date().toISOString(),
+        nextPageByWindow,
         completedWindows: [...completed].sort(),
         lastRunApiCalls: apiCalls,
-        totalApiCallsObserved: state.totalApiCallsObserved + apiCalls - state.lastRunApiCalls,
       };
       await writeJsonAtomic(statePath, state);
     }
@@ -181,7 +197,6 @@ async function discoverCandidates(
     updatedAt: new Date().toISOString(),
     completedWindows: [...completed].sort(),
     lastRunApiCalls: apiCalls,
-    totalApiCallsObserved: state.totalApiCallsObserved + Math.max(0, apiCalls - state.lastRunApiCalls),
   });
   console.log(stoppedByLimit
     ? `이번 실행의 API 호출 상한 ${config.maxApiCallsPerRun}회에 도달했습니다. 다음 실행에서 이어받습니다.`
@@ -265,20 +280,22 @@ async function downloadCandidate(candidate: CorpusCandidate, corpusRoot: string,
   if (!detectedFormat) throw new Error('PDF/HWP/HWPX 매직 바이트를 확인하지 못했습니다.');
   if (detectedFormat !== candidate.declaredFormat) throw new Error(`확장자(${candidate.declaredFormat})와 실제 형식(${detectedFormat})이 다릅니다.`);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
-  const extension = detectedFormat.toLowerCase();
-  const nameWithoutExtension = basename(candidate.attachmentName).replace(/\.(?:pdf|hwp|hwpx)$/i, '');
-  const fileName = `${safeFileName(candidate.bidKey)}_${candidate.candidateId.slice(0, 8)}_${safeFileName(nameWithoutExtension)}.${extension}`;
+  const fileName = corpusFileName(candidate, detectedFormat);
   const absolutePath = resolve(corpusRoot, 'raw', candidate.noticeDate.slice(0, 4) || 'unknown', candidate.category, fileName);
   await mkdir(dirname(absolutePath), { recursive: true });
   const temporary = `${absolutePath}.${process.pid}.part`;
   await writeFile(temporary, bytes);
   await rename(temporary, absolutePath);
+  const marker = `_${candidate.candidateId.slice(0, 8)}_`;
+  const storedEntry = (await readdir(dirname(absolutePath))).find((entry) => entry.normalize('NFC').includes(marker));
+  if (!storedEntry) throw new Error('저장 후 운영체제의 실제 파일명을 확인하지 못했습니다.');
+  const storedPath = join(dirname(absolutePath), storedEntry);
   return {
     schemaVersion: '1.0', ...candidate,
     attachmentUrl,
     noticeUrl: officialHttpsUrl(candidate.noticeUrl) ?? candidate.noticeUrl,
     documentId: `${candidate.bidKey}-${sha256.slice(0, 16)}`,
-    localPath: relative(corpusRoot, absolutePath),
+    localPath: relative(corpusRoot, storedPath).normalize(process.platform === 'darwin' ? 'NFD' : 'NFC'),
     detectedFormat,
     byteSize: bytes.byteLength,
     sha256,
@@ -289,8 +306,22 @@ async function downloadCandidate(candidate: CorpusCandidate, corpusRoot: string,
 }
 
 async function main(): Promise<void> {
+  loadLocalEnvironment();
   const configPath = resolve(argumentValue('config') ?? join(projectRoot, 'data', 'corpus-config.json'));
-  const config = await readJson<CorpusConfig>(configPath);
+  const storedConfig = await readJson<CorpusConfig>(configPath);
+  const config: CorpusConfig = {
+    ...storedConfig,
+    dateRange: {
+      start: argumentValue('from') ?? storedConfig.dateRange.start,
+      end: argumentValue('to') ?? storedConfig.dateRange.end,
+    },
+    pageSize: asPositiveInteger(argumentValue('page-size'), storedConfig.pageSize),
+    maxApiCallsPerRun: asPositiveInteger(argumentValue('max-api-calls'), storedConfig.maxApiCallsPerRun),
+    operations: argumentValue('categories')
+      ? storedConfig.operations.filter((operation) => new Set(argumentValue('categories')!.split(',').map((value) => value.trim())).has(operation.category))
+      : storedConfig.operations,
+  };
+  if (!config.operations.length) throw new Error('--categories에 service, goods, construction, foreign, other 중 하나 이상을 지정해 주세요.');
   const corpusRoot = corpusRootFromArgs();
   const target = asPositiveInteger(argumentValue('target'), config.targetDocuments);
   const stateRoot = join(corpusRoot, 'state');
@@ -323,13 +354,18 @@ async function main(): Promise<void> {
     return;
   }
 
+  const remaining = target - existing.length;
+  const desiredRiskTotal = Math.round(target * config.riskEnrichedRatio);
+  const existingRisk = existing.filter((record) => record.riskEnriched).length;
+  const riskNeeded = Math.max(0, Math.min(remaining, desiredRiskTotal - existingRisk));
+  const pendingRiskRatio = remaining ? riskNeeded / remaining : 0;
   const ordered = selectCorpusCandidates(candidates.filter((candidate) => !existingCandidateIds.has(candidate.candidateId) && !failedIds.has(candidate.candidateId)), {
-    target: Math.min(candidates.length, Math.max(target - existing.length, Math.ceil((target - existing.length) * 1.5))),
-    riskEnrichedRatio: config.riskEnrichedRatio,
+    target: Math.min(candidates.length, Math.max(remaining, Math.ceil(remaining * 1.5))),
+    riskEnrichedRatio: pendingRiskRatio,
     maxPerAgency: config.maxDocumentsPerAgency,
     maxPerBid: config.maxAttachmentsPerBid,
   });
-  console.log(`다운로드 시작: 기존 ${existing.length.toLocaleString('ko-KR')}건 · 대기 후보 ${ordered.length.toLocaleString('ko-KR')}건 · 목표 ${target.toLocaleString('ko-KR')}건`);
+  console.log(`다운로드 시작: 기존 ${existing.length.toLocaleString('ko-KR')}건 · 대기 후보 ${ordered.length.toLocaleString('ko-KR')}건 · 목표 ${target.toLocaleString('ko-KR')}건 · 이번 위험층 목표 ${(pendingRiskRatio * 100).toFixed(1)}%`);
   const records = [...existing];
   const failureRecords = [...failures];
   const recordFailure = (failure: FailureRecord) => {
@@ -341,8 +377,11 @@ async function main(): Promise<void> {
     else failureRecords.push(next);
   };
   const concurrency = Math.max(1, Math.min(8, config.downloadConcurrency));
-  for (let index = 0; index < ordered.length && records.length < target; index += concurrency) {
-    const batch = ordered.slice(index, index + concurrency);
+  let candidateIndex = 0;
+  while (candidateIndex < ordered.length && records.length < target) {
+    const capacity = Math.min(concurrency, target - records.length);
+    const batch = ordered.slice(candidateIndex, candidateIndex + capacity);
+    candidateIndex += batch.length;
     const settled: Array<{ candidate: CorpusCandidate; record?: CorpusRecord; error?: string }> = await Promise.all(batch.map(async (candidate) => {
       try {
         return { candidate, record: await downloadCandidate(candidate, corpusRoot, config) } as const;
@@ -362,7 +401,6 @@ async function main(): Promise<void> {
       }
       records.push(result.record);
       existingHashes.add(result.record.sha256);
-      if (records.length >= target) break;
     }
     await writeJsonLinesAtomic(manifestPath, records);
     await writeJsonLinesAtomic(failuresPath, failureRecords);

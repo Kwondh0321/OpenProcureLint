@@ -13,6 +13,23 @@ OpenProcureLint는 문서 수를 성능 수치로 오해하지 않습니다. 대
 
 `data/corpus-config.json`의 수치는 실행 기본값일 뿐 상한이 아니다. 종료일 `today`는 실행일로 해석되며, `--target`으로 규모를 늘릴 수 있고 모든 단계는 중단 후 재실행해 이어받는다.
 
+## 현재 구축 결과
+
+2026년 8월 27일 실행 결과는 다음과 같다. 공개 사이트에는 로컬 경로나 원문을 제외한 동일 집계를 `data/corpus-summary.json`으로 제공한다.
+
+| 항목 | 결과 |
+| --- | ---: |
+| 2023–2026 첨부 후보 인벤토리 | 67,096건 |
+| 다운로드한 고유 원문 | 1,334건 / 1,170개 공고 |
+| 위험 풍부층 / 일반 대조군 | 1,000건 / 334건 |
+| HWP / HWPX / PDF | 1,062 / 75 / 197건 |
+| 자동 분석 성공 | 1,296건(97.2%) |
+| 텍스트 계층이 없는 PDF | 38건(OCR 재처리 큐) |
+| 파일 무결성·메타데이터 오류 | 0건 |
+| 블라인드 독립 검수 표본 | 400건(개발 200 + 테스트 200) |
+
+이 수치는 코퍼스 처리 범위와 데이터 품질을 뜻하며 탐지 정확도가 아니다. 400건 표본의 두 검수자 라벨과 합의가 끝나기 전에는 실문서 Precision·Recall·F1을 주장하지 않는다.
+
 ## 공식 데이터 소스와 범위
 
 수집기는 공공데이터포털의 `조달청_나라장터 입찰공고정보서비스`를 사용한다. 용역·물품·공사·외자·기타 공고의 `ntceSpecFileNm1..10`과 `ntceSpecDocUrl1..10`만 선택하고, API가 반환하는 담당자 이름·전화·전자우편은 저장하지 않는다. 원문 다운로드는 HTTPS `*.g2b.go.kr`만 허용한다.
@@ -27,6 +44,14 @@ API 메타데이터의 이용허락과 개별 첨부문서의 재배포 가능�
 ```bash
 export DATA_GO_KR_SERVICE_KEY='발급받은-일반-인증키'
 ```
+
+Codex 앱처럼 실행 프로세스가 별도인 경우 프로젝트 루트의 Git 제외 파일 `.env.local`에 저장하면 수집기가 자동으로 읽는다.
+
+```bash
+printf 'DATA_GO_KR_SERVICE_KEY=%s\n' "$DATA_GO_KR_SERVICE_KEY" > .env.local
+```
+
+이 명령은 이미 현재 터미널에 설정된 값을 파일로 옮기므로 인증키 문자열이 셸 기록에 남지 않는다.
 
 프로젝트에 Node/pnpm이 설치되지 않은 Mac이라면 먼저 Node.js LTS를 설치한 다음 `corepack enable`을 실행하거나 `npm install -g pnpm`을 사용할 수 있다.
 
@@ -47,6 +72,8 @@ pnpm corpus:profile --target 5000
 pnpm corpus:sample --size 400
 ```
 
+실패 문서만 다시 처리하려면 `pnpm corpus:analyze --retry-failed`를 사용한다. 엔진이나 경로 규칙 변경 후 전체를 다시 계산할 때만 `--refresh`를 사용한다.
+
 메타데이터만 먼저 모을 수도 있다.
 
 ```bash
@@ -54,6 +81,14 @@ pnpm corpus:collect --metadata-only
 ```
 
 API 호출 상한에 도달하거나 실행을 중단해도 `work/corpus/state`의 날짜 구간 체크포인트와 후보 인벤토리에서 재개한다. 명시적으로 다시 탐색할 때만 `--refresh`를 사용한다.
+
+진단이나 소규모 실행에서는 날짜·페이지 크기·호출 상한을 명령행에서 바꿀 수 있다.
+
+```bash
+pnpm corpus:collect --metadata-only --from 2025-01-01 --to 2025-01-31 --max-api-calls 20 --page-size 500 --pages-per-window 3
+```
+
+`--categories service,goods`처럼 업무구분을 제한할 수 있다. `--pages-per-window`는 한 업무·날짜 구간이 호출량을 독점하지 않도록 다음 구간으로 넘기며, 다음 실행에서는 저장된 다음 페이지부터 이어진다.
 
 검수 CSV가 이미 있으면 `corpus:sample`은 사람이 입력한 라벨을 보호하기 위해 중단한다. 기존 파일에 입력이 전혀 없음을 확인한 경우에만 `--force`로 새 표본을 생성한다.
 
@@ -114,3 +149,5 @@ work/corpus/
 ├── review/evaluation-test.json     # 실문서 성능·신뢰구간
 └── state/                           # 재개 체크포인트와 실패 기록
 ```
+
+`data/corpus-summary.json`은 위 로컬 산출물에서 개인정보·다운로드 URL·로컬 경로를 제거한 공개 집계다.

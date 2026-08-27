@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import corpusSummary from '@/data/corpus-summary.json';
 import {
   buildCorpusQualityProfile,
   apiResult,
@@ -60,7 +61,18 @@ function analysis(documentId: string, score = 40): CorpusAnalysisRecord {
 }
 
 describe('large procurement corpus helpers', () => {
+  it('keeps the published corpus summary internally consistent', () => {
+    const corpus = corpusSummary.corpus;
+    expect(corpus.analysisSucceeded + corpus.analysisFailed).toBe(corpus.documents);
+    expect(corpus.riskEnriched + corpus.generalControl).toBe(corpus.documents);
+    expect(Object.values(corpus.formats).reduce((total, count) => total + count, 0)).toBe(corpus.documents);
+    expect(Object.values(corpus.years).reduce((total, count) => total + count, 0)).toBe(corpus.documents);
+    expect(corpus.fileIntegrityErrors).toBe(0);
+    expect(corpusSummary.review.development + corpusSummary.review.test).toBe(corpusSummary.review.blindSample);
+  });
+
   it('normalizes both one-item and array API response envelopes', () => {
+    expect(normalizeApiItems({ response: { body: { items: [{ bidNtceNo: 'direct-one' }, { bidNtceNo: 'direct-two' }] } } })).toHaveLength(2);
     expect(normalizeApiItems({ response: { body: { items: { item: { bidNtceNo: 'one' } } } } })).toHaveLength(1);
     expect(normalizeApiItems({ response: { body: { items: { item: [{ bidNtceNo: 'one' }, { bidNtceNo: 'two' }] } } } })).toHaveLength(2);
     expect(apiResult({ response: { header: { resultCode: '00' }, body: { totalCount: '2500', numOfRows: '100' } } })).toMatchObject({ code: '00', totalCount: 2500, numOfRows: 100 });

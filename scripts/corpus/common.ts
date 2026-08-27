@@ -4,6 +4,15 @@ import { dirname, resolve } from 'node:path';
 export const projectRoot = resolve(import.meta.dirname, '..', '..');
 export const defaultCorpusRoot = resolve(projectRoot, '..', 'corpus');
 
+export function loadLocalEnvironment(): void {
+  if (process.env.DATA_GO_KR_SERVICE_KEY) return;
+  try {
+    process.loadEnvFile(resolve(projectRoot, '.env.local'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+}
+
 export function argumentValue(name: string): string | undefined {
   const direct = process.argv.find((argument) => argument.startsWith(`--${name}=`));
   if (direct) return direct.slice(name.length + 3);
