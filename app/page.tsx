@@ -295,7 +295,8 @@ export default function Home() {
           <span>OpenProcureLint</span>
         </a>
         <nav aria-label="주요 메뉴">
-          <a href="#samples">개발 코퍼스</a>
+          <a href="#project">프로젝트 소개</a>
+          <a href="#samples">실문서 검증</a>
           <a href="#method">판정 기준</a>
           <a className="open-source-nav" href="#open-source"><FileCheck2 size={15} /> 공개 자료</a>
           <span className="version-badge">v{benchmark.engineVersion}</span>
@@ -305,13 +306,13 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-layout">
           <div className="hero-intro">
-            <div className="eyebrow"><span /> 공공 조달 요구사항 점검</div>
+            <div className="eyebrow"><span /> 오픈소스 개발자대회 출품작</div>
             <h1>조달 문서의<br /><em>벤더 종속성</em>을 근거와 함께 확인합니다.</h1>
             <p className="hero-copy">
               PDF·HWP·HWPX 원문에서 특정 제품 지정, 제조사·총판 자격 요구, 전용 규격과 폐쇄형 포맷 조건을 찾아 검토할 문장과 대안을 보여줍니다.
             </p>
             <div className="development-note">
-              <strong>실제 공개 조달 문서를 기준으로 개발했습니다.</strong>
+              <strong>개방을 막는 요구사항을, 공개된 규칙으로 점검합니다.</strong>
               <span>2023–2026년 첨부 후보 {formatCount(corpusSummary.candidateInventory.attachments)}건 탐색 · 고유 원문 {formatCount(corpusSummary.corpus.documents)}건 수집·검증</span>
             </div>
             <div className="trust-row" aria-label="지원 기능">
@@ -440,10 +441,29 @@ export default function Home() {
         </section>
       ) : null}
 
+      <section className="project-section" id="project">
+        <div className="project-intro">
+          <div>
+            <span className="section-kicker dark">출품작 소개</span>
+            <h2>개방을 막는 조건을<br />개방된 방식으로 찾습니다.</h2>
+          </div>
+          <p>공공기관의 제안요청서에는 특정 제품, 제조사 확약, 전용 규격처럼 경쟁과 전환을 어렵게 만드는 조건이 숨어 있을 수 있습니다. OpenProcureLint는 그 문장을 찾아 사람이 다시 검토할 수 있도록 근거와 대안을 함께 제시합니다.</p>
+        </div>
+        <div className="project-principles">
+          <article><span>문제</span><h3>수백 쪽 문서 속 종속 조건</h3><p>단순 검색으로는 필수 요구와 기존 자산 목록, 예시, 동등제품 허용 문맥을 구분하기 어렵습니다.</p></article>
+          <article><span>접근</span><h3>파일은 로컬에서, 판정은 근거와 함께</h3><p>PDF·HWP·HWPX를 브라우저에서 직접 읽고 점수보다 먼저 원문 인용과 적용 이유를 보여줍니다.</p></article>
+          <article><span>오픈소스</span><h3>규칙부터 평가 방법까지 공개</h3><p>JSON 규칙 팩, 파서, CLI, 테스트와 검수 절차를 공개해 조달·정책·개발자가 함께 고칠 수 있습니다.</p></article>
+        </div>
+        <div className="project-statement">
+          <strong>왜 오픈소스인가</strong>
+          <p>특정 공급자에게 종속되지 않는 조달을 돕는 도구 자체도 특정 사업자에게 종속되어서는 안 됩니다. 탐지 기준을 코드 밖에 공개하고, 누구나 검토·수정·재사용할 수 있게 만든 이유입니다.</p>
+        </div>
+      </section>
+
       <section className="benchmark-section" id="samples">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">개발 코퍼스</span>
+            <span className="section-kicker">실문서 검증</span>
             <h2>대규모 실제 조달 문서를<br />바탕으로 만들었습니다.</h2>
           </div>
           <p>2023–2026년 나라장터 첨부 후보 {formatCount(corpusSummary.candidateInventory.attachments)}건을 탐색하고, 연도·업무·기관·형식을 나눠 {formatCount(corpusSummary.corpus.documents)}건의 원문 코퍼스를 구축했습니다. 아래에는 공고번호와 원문을 즉시 확인할 수 있는 대표 사례 10건·총 {formatCount(totalPages)}쪽을 공개합니다.</p>
@@ -456,7 +476,7 @@ export default function Home() {
           <div><span>블라인드 검수 표본</span><strong>{formatCount(corpusSummary.review.blindSample)}</strong><small>{corpusSummary.review.development} 개발 · {corpusSummary.review.test} 테스트</small></div>
         </div>
 
-        <p className="corpus-quality-note"><ShieldCheck size={15} /> 파일 해시·형식·메타데이터 품질 검사 전 항목 통과 · 텍스트 계층이 없는 PDF {corpusSummary.corpus.analysisFailed}건은 OCR 재처리 대상으로 분리</p>
+        <p className="corpus-quality-note"><ShieldCheck size={15} /> 파일 해시·형식·메타데이터 품질 검사 전 항목 통과 · 대량 분석 실패 {corpusSummary.corpus.analysisFailed}건 · 긴 스캔·짧은 본문 추가 확인 {corpusSummary.corpus.needsOcr}건</p>
 
         <div className="benchmark-layout">
           <div className="document-list" role="list" aria-label="분석한 공개 조달 문서">
@@ -536,7 +556,7 @@ export default function Home() {
 
       <section className="open-source-section" id="open-source">
         <div className="open-source-icon"><FileCheck2 size={32} /></div>
-        <div><span>Apache-2.0 · 규칙 팩 · 평가 자료</span><h2>판정 규칙과 평가 기준을<br />함께 공개합니다.</h2></div>
+        <div><span>Apache-2.0 · 규칙 팩 · 평가 자료</span><h2>검사 결과뿐 아니라<br />검사하는 방법도 공개합니다.</h2></div>
         <div className="open-source-actions">
           <a href="/openprocurelint-source-v0.2.0.zip" download>소스코드 받기 <Download size={16} /></a>
           <a href="/rules-ko.json" download>규칙 팩 <ArrowRight size={16} /></a>
@@ -547,7 +567,7 @@ export default function Home() {
       <footer>
         <a className="brand footer-brand" href="#top"><span className="brand-mark">O</span><span>OpenProcureLint</span></a>
         <p>공공 조달 문서의 벤더 종속성을 근거 문장과 함께 점검합니다. 결과는 법률 판단이 아닙니다.</p>
-        <span>Engine v{benchmark.engineVersion}</span>
+        <span>오픈소스 개발자대회 출품작 · Engine v{benchmark.engineVersion}</span>
       </footer>
     </main>
   );

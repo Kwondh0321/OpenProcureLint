@@ -23,8 +23,8 @@ OpenProcureLint는 문서 수를 성능 수치로 오해하지 않습니다. 대
 | 다운로드한 고유 원문 | 1,334건 / 1,170개 공고 |
 | 위험 풍부층 / 일반 대조군 | 1,000건 / 334건 |
 | HWP / HWPX / PDF | 1,062 / 75 / 197건 |
-| 자동 분석 성공 | 1,296건(97.2%) |
-| 텍스트 계층이 없는 PDF | 38건(OCR 재처리 큐) |
+| 자동 분석 성공 | 1,334건(100.0%) |
+| 추가 수동 확인 권장 | 14건(긴 스캔·매우 짧은 본문) |
 | 파일 무결성·메타데이터 오류 | 0건 |
 | 블라인드 독립 검수 표본 | 400건(개발 200 + 테스트 200) |
 
@@ -68,11 +68,13 @@ pnpm corpus:verify-seed
 ```bash
 pnpm corpus:collect --target 5000
 pnpm corpus:analyze --concurrency 2
+pnpm corpus:analyze:ocr
 pnpm corpus:profile --target 5000
+pnpm corpus:export-summary
 pnpm corpus:sample --size 400
 ```
 
-실패 문서만 다시 처리하려면 `pnpm corpus:analyze --retry-failed`를 사용한다. 엔진이나 경로 규칙 변경 후 전체를 다시 계산할 때만 `--refresh`를 사용한다.
+실패 문서만 다시 처리하려면 `pnpm corpus:analyze --retry-failed`를 사용한다. `pnpm corpus:analyze:ocr`은 텍스트 계층이 없는 PDF와 OCR 보강이 필요한 문서를 로컬 한국어·영어 OCR로 재처리한다. `--ocr-pages`와 `--ocr-image-side`로 페이지 상한과 렌더 크기를 조절할 수 있다. 엔진이나 경로 규칙 변경 후 전체를 다시 계산할 때만 `--refresh`를 사용한다.
 
 메타데이터만 먼저 모을 수도 있다.
 
@@ -134,7 +136,7 @@ pnpm corpus:evaluate-labeled --split test --threshold 35
 - PDF와 HWP/HWPX 형식 범위
 - 연도·업무구분·위험/대조군 분포
 
-스캔 PDF처럼 Node 일괄 실행에서 OCR이 필요한 문서는 실패로 숨기지 않고 `needsOcr` 큐로 분리한다. 웹 업로드 분석은 브라우저 OCR을 계속 사용한다.
+스캔 PDF는 빠른 1차 분석에서 `needsOcr` 큐로 분리한 뒤 `corpus:analyze:ocr`의 로컬 캔버스·Tesseract 워커로 재처리한다. 초기 실패 38건은 모두 분석 가능한 상태로 복구했다. 현재 큐에 남은 14건은 분석 실패가 아니라 40쪽 OCR 상한을 넘는 긴 스캔 또는 본문이 매우 짧아 사람이 원문을 추가 확인해야 하는 문서다. 웹 업로드 분석은 별도로 브라우저 OCR을 사용한다.
 
 ## 생성물
 
@@ -150,4 +152,4 @@ work/corpus/
 └── state/                           # 재개 체크포인트와 실패 기록
 ```
 
-`data/corpus-summary.json`은 위 로컬 산출물에서 개인정보·다운로드 URL·로컬 경로를 제거한 공개 집계다.
+`pnpm corpus:export-summary`는 위 로컬 산출물에서 개인정보·다운로드 URL·로컬 경로를 제외한 집계를 `data/corpus-summary.json`에 갱신한다.

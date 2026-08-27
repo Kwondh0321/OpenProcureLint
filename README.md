@@ -2,6 +2,8 @@
 
 한국 공공조달 PDF·HWP·HWPX에서 특정 제품 고정, 제조사·총판 자격 요구, 기존 환경 결합, 공급자 고유 라이선스, 제출 포맷 제한을 찾아 근거 문장과 함께 보여주는 오픈소스 린터입니다.
 
+오픈소스 개발자대회 출품작으로, 오픈소스 확산을 방해할 수 있는 조달 구조를 누구나 검토하고 개선할 수 있는 공개 규칙으로 찾는 것을 목표로 합니다.
+
 - 실제 사용자 파일을 브라우저 메모리에서 분석하며 원문을 서버로 전송하지 않습니다.
 - 텍스트 PDF와 스캔 PDF의 선택적 한국어·영어 OCR을 지원합니다.
 - HWP 5.x 및 HWPX의 본문·표·글상자 등 중첩 문단을 복원합니다.
@@ -47,17 +49,18 @@ pnpm build
 
 공식 나라장터 API에서 용역·물품·공사·외자·기타 공고의 PDF/HWP/HWPX 첨부문서를 지속 수집하고, 공고 차수와 SHA-256 중복을 제거한 뒤 동일 엔진으로 일괄 분석할 수 있습니다.
 
-2026년 8월 27일 기준 실행에서는 2023–2026년 첨부 후보 67,096건을 탐색해 고유 원문 1,334건을 구축했습니다. 1,296건(97.2%)을 자동 분석했고 파일 무결성 오류는 0건입니다. 텍스트 계층이 없는 PDF 38건은 OCR 재처리 대상으로 분리했으며, 실제 정확도 검증을 위한 400건 블라인드 표본은 인간 라벨 입력 전 상태입니다. 공개 가능한 집계는 [`data/corpus-summary.json`](data/corpus-summary.json)에 기록합니다.
+2026년 8월 27일 기준 실행에서는 2023–2026년 첨부 후보 67,096건을 탐색해 고유 원문 1,334건을 구축했습니다. 초기 분석에서 실패한 스캔 PDF 38건을 로컬 OCR로 복구해 1,334건 전부를 자동 분석했고 파일 무결성 오류는 0건입니다. 이 가운데 14건은 40쪽 OCR 상한 또는 매우 짧은 본문 때문에 추가 수동 확인 대상으로 남겼습니다. 실제 정확도 검증을 위한 400건 블라인드 표본은 인간 라벨 입력 전 상태입니다. 공개 가능한 집계는 [`data/corpus-summary.json`](data/corpus-summary.json)에 기록합니다.
 
 ```bash
 export DATA_GO_KR_SERVICE_KEY='공공데이터포털-일반-인증키'
 pnpm corpus:collect --target 5000
 pnpm corpus:analyze
+pnpm corpus:analyze:ocr
 pnpm corpus:profile --target 5000
 pnpm corpus:sample --size 400
 ```
 
-대규모 무라벨 코퍼스는 표현 범위 확장에 사용하고, 실제 Precision/Recall은 development와 봉인 test로 분리한 블라인드 독립 검수 표본에서만 계산합니다. 재개 가능한 수집과 품질 게이트는 [대규모 코퍼스 문서](docs/CORPUS.md), 판정 기준은 [실문서 라벨링 가이드](docs/LABELING_GUIDE.md)에 있습니다.
+`corpus:analyze:ocr`은 텍스트 계층이 없는 PDF를 로컬 Node OCR로 재처리합니다. 대규모 무라벨 코퍼스는 표현 범위 확장에 사용하고, 실제 Precision/Recall은 development와 봉인 test로 분리한 블라인드 독립 검수 표본에서만 계산합니다. 재개 가능한 수집과 품질 게이트는 [대규모 코퍼스 문서](docs/CORPUS.md), 판정 기준은 [실문서 라벨링 가이드](docs/LABELING_GUIDE.md)에 있습니다.
 
 ## 점수의 의미
 
@@ -81,7 +84,7 @@ Vendor Lock-in Score는 위법 확률이 아니라 검토 우선순위입니다.
 
 제품·표현·완화 조건은 [`data/rules-ko.json`](data/rules-ko.json)에 코드와 분리되어 있습니다. 새 규칙에는 양성·음성 문장 테스트를 함께 제출해 주세요. [CONTRIBUTING.md](CONTRIBUTING.md)에 절차를 설명합니다.
 
-대회 발표 자료는 [제출 개요](docs/CONTEST_SUBMISSION.md), [3분 데모 시나리오](docs/DEMO_SCRIPT_3MIN.md), [예상 질의응답](docs/JUDGE_QA.md)에 정리했습니다.
+대회 발표 자료는 [제출 개요](docs/CONTEST_SUBMISSION.md), [코드 구조 해설](docs/ARCHITECTURE_WALKTHROUGH.md), [6분 발표 대본](docs/DEMO_SCRIPT_6MIN.md), [3분 데모 시나리오](docs/DEMO_SCRIPT_3MIN.md), [예상 질의응답](docs/JUDGE_QA.md)에 정리했습니다.
 
 ## 라이선스
 

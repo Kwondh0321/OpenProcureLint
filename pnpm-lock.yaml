@@ -42,6 +42,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20260823.1
         version: 5.20260823.1
+      '@napi-rs/canvas':
+        specifier: 0.1.100
+        version: 0.1.100
       '@openai/sites-vite-plugin':
         specifier: ^0.1.0 || ^0.2.0
         version: 0.2.0(vite@8.2.2(@types/node@22.19.19)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.12))
@@ -4123,7 +4126,6 @@ snapshots:
       '@napi-rs/canvas-linux-x64-musl': 0.1.100
       '@napi-rs/canvas-win32-arm64-msvc': 0.1.100
       '@napi-rs/canvas-win32-x64-msvc': 0.1.100
-    optional: true
 
   '@napi-rs/wasm-runtime@1.2.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:

@@ -22,7 +22,9 @@
     "corpus:seed": "tsx scripts/corpus/import-benchmark.ts",
     "corpus:collect": "tsx scripts/corpus/collect-g2b.ts",
     "corpus:analyze": "tsx scripts/corpus/analyze-corpus.ts",
+    "corpus:analyze:ocr": "tsx scripts/corpus/analyze-corpus.ts --ocr --retry-ocr --concurrency 1",
     "corpus:profile": "tsx scripts/corpus/profile-corpus.ts",
+    "corpus:export-summary": "tsx scripts/corpus/export-summary.ts",
     "corpus:repair-paths": "tsx scripts/corpus/repair-paths.ts",
     "corpus:sample": "tsx scripts/corpus/create-review-sample.ts",
     "corpus:evaluate-labeled": "tsx scripts/corpus/evaluate-labeled.ts",
@@ -44,6 +46,7 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.53.1",
     "@cloudflare/workers-types": "5.20260823.1",
+    "@napi-rs/canvas": "0.1.100",
     "@openai/sites-vite-plugin": "^0.1.0 || ^0.2.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
