@@ -526,7 +526,7 @@ export default function Home() {
         <div className="method-intro">
           <span className="section-kicker dark">판정 기준</span>
           <h2>판정 결과를 사람이<br />검토할 수 있게 설계했습니다.</h2>
-          <p>점수는 위법 여부가 아니라 검토 순서를 정하기 위한 지표입니다. 업무 필요성, 기존 자산, 보안 인증과 전환 비용은 담당자가 근거 문장과 함께 판단합니다.</p>
+          <p>점수는 위법 여부가 아니라 검토 순서를 정하기 위한 지표입니다. 판정에는 외부·내부 LLM을 쓰지 않고 스캔 문자 복원에만 로컬 OCR을 사용합니다. 업무 필요성, 기존 자산, 보안 인증과 전환 비용은 담당자가 근거 문장과 함께 판단합니다.</p>
         </div>
         <div className="method-cards">
           <article><FileText size={22} /><span>01</span><h3>원문 + OCR 추출</h3><p>PDF 텍스트가 부족한 페이지만 한국어·영어 OCR하고, HWP/HWPX의 표·글상자 문단과 큰 첨부 이미지를 함께 읽습니다.</p></article>
